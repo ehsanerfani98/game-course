@@ -6,7 +6,9 @@ use App\Models\Course;
 use App\Models\CourseFile;
 use App\Models\DownloadLog;
 use App\Models\DownloadPermission;
+use App\Models\PermissionFileUsage;
 use App\Models\User;
+use App\Settings\SiteSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -15,16 +17,22 @@ use Illuminate\Support\Facades\DB;
  */
 class DownloadService
 {
-    /** لینک دانلود موقت و امضاشده */
+    /** لینک دانلود موقت و امضاشده (اعتبار از تنظیمات سایت) */
     public function signedUrl(CourseFile $file, int $ttlMinutes = null): string
     {
-        $ttl = max(1, $ttlMinutes ?? (int) config('services.downloads.link_ttl', 15));
+        $ttl = max(1, $ttlMinutes ?? (int) app(SiteSettings::class)->download_link_ttl_minutes);
 
         return \Illuminate\Support\Facades\URL::temporarySignedRoute(
             'download.file',
             now()->addMinutes($ttl),
             ['file' => $file->id]
         );
+    }
+
+    /** اعتبار لینک دانلود بر اساس تنظیمات */
+    public function linkTtlMinutes(): int
+    {
+        return max(1, (int) app(SiteSettings::class)->download_link_ttl_minutes);
     }
 
     /** صدور یا بازصدور مجوز برای کاربر */
@@ -67,7 +75,7 @@ class DownloadService
         return $permission;
     }
 
-    /** ثبت یک دانلود: قفل ردیف، بازبررسی سهمیه/انقضا و شمارش مصرف (ضد رقابت) */
+    /** ثبت یک دانلود: قفل ردیف، بازبررسی مجوز و سهمیه همان فایل و شمارش مصرف (ضد رقابت) */
     public function consume(DownloadPermission $permission, CourseFile $file, Request $request): bool
     {
         return DB::transaction(function () use ($permission, $file, $request) {
@@ -78,6 +86,24 @@ class DownloadService
                 return false;
             }
 
+            // سهمیه دانلود برای هر لینک/فایل به‌صورت جداگانه بررسی و شمارش می‌شود
+            PermissionFileUsage::firstOrCreate(
+                ['permission_id' => $locked->id, 'file_id' => $file->id],
+                ['used_downloads' => 0]
+            );
+
+            $usage = PermissionFileUsage::where('permission_id', $locked->id)
+                ->where('file_id', $file->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($locked->max_downloads !== null && $usage->used_downloads >= $locked->max_downloads) {
+                return false;
+            }
+
+            $usage->increment('used_downloads');
+
+            // شمارنده کل مجوز فقط برای آمار نگه داشته می‌شود
             $locked->increment('used_downloads');
 
             $file->increment('downloads_count');

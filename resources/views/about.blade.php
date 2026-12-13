@@ -7,16 +7,21 @@
         <div class="grid-bg absolute inset-0"></div>
         <div class="absolute -top-16 left-1/3 h-56 w-56 rounded-full bg-accent-500/20 blur-3xl"></div>
         <div class="relative mx-auto max-w-6xl px-4 py-14 text-center">
-            <h1 class="text-3xl font-bold md:text-4xl">درباره <span class="text-gradient">{{ $settings->site_name }}</span></h1>
+            <h1 class="text-3xl font-bold md:text-4xl">{!! highlighted($settings->about_title, 'درباره {'.$settings->site_name.'}') !!}</h1>
             <p class="mx-auto mt-3 max-w-xl text-sm leading-7 text-slate-500 dark:text-slate-400">{{ $settings->site_tagline }}</p>
         </div>
     </section>
 
     <section class="mx-auto max-w-4xl px-4 py-10">
         <div class="card p-8">
-            <div class="whitespace-pre-line text-sm leading-8 text-slate-600 dark:text-slate-300">
-                {{ $settings->about_text ?: 'ما یک آکادمی آنلاین آموزش بازی‌سازی هستیم؛ مسیری که از صفر تا ساخت بازی واقعی را با دوره‌های پروژه‌محور، فایل‌های کامل و پشتیبانی واقعی طی می‌کنیم. هدف ما این است که هر کاربر بعد از دوره، توانایی ساخت بازی مستقل را داشته باشد.' }}
-            </div>
+            @if($settings->about_text && str_contains($settings->about_text, '<'))
+                {{-- خروجی ادیتور متن --}}
+                <div class="rich-text">{!! $settings->about_text !!}</div>
+            @else
+                <div class="whitespace-pre-line text-sm leading-8 text-slate-600 dark:text-slate-300">
+                    {{ $settings->about_text ?: 'ما یک آکادمی آنلاین آموزش بازی‌سازی هستیم؛ مسیری که از صفر تا ساخت بازی واقعی را با دوره‌های پروژه‌محور، فایل‌های کامل و پشتیبانی واقعی طی می‌کنیم. هدف ما این است که هر کاربر بعد از دوره، توانایی ساخت بازی مستقل را داشته باشد.' }}
+                </div>
+            @endif
         </div>
 
         <div class="mt-8 grid gap-5 md:grid-cols-3">

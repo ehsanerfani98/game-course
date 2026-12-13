@@ -17,7 +17,7 @@
                 <div class="card overflow-hidden">
                     <div class="relative h-28 {{ $p->course->cover_path ? '' : 'grid-bg' }}">
                         @if($p->course->cover_path)
-                            <img src="{{ asset('storage/'.$p->course->cover_path) }}" class="h-full w-full object-cover" alt="">
+                            <img src="{{ asset('uploads/'.$p->course->cover_path) }}" class="h-full w-full object-cover" alt="">
                         @else
                             <div class="absolute inset-0 bg-gradient-to-bl from-primary-600 via-primary-500 to-accent-500 opacity-90"></div>
                         @endif
@@ -26,8 +26,6 @@
                                 @include('components.badge', ['color' => 'rose', 'slot' => 'لغو شده'])
                             @elseif($expired)
                                 @include('components.badge', ['color' => 'amber', 'slot' => 'منقضی'])
-                            @elseif($p->isExhausted())
-                                @include('components.badge', ['color' => 'amber', 'slot' => 'سهمیه تمام'])
                             @else
                                 @include('components.badge', ['color' => 'emerald', 'slot' => 'فعال'])
                             @endif
@@ -37,7 +35,7 @@
                         <h3 class="mb-2 font-bold">{{ $p->course->title }}</h3>
                         <div class="mb-4 space-y-1 text-xs text-slate-500 dark:text-slate-400">
                             <div>انقضا: <span class="font-semibold text-slate-600 dark:text-slate-300">{{ $p->expires_at ? jdate($p->expires_at).' ('.fa(\App\Support\Persian::daysLeft($p->expires_at)).' روز)' : 'بدون انقضا' }}</span></div>
-                            <div>دانلود: <span class="font-semibold text-slate-600 dark:text-slate-300">{{ fa($p->used_downloads) }}/{{ $p->max_downloads ? fa($p->max_downloads) : '∞' }}</span></div>
+                            <div>دانلود: <span class="font-semibold text-slate-600 dark:text-slate-300">{{ fa($p->used_downloads) }}</span> — سقف هر فایل: {{ $p->max_downloads ? fa($p->max_downloads) : '∞' }}</div>
                         </div>
                         <a href="{{ route('panel.courses.show', $p->course) }}" class="btn-ghost w-full text-xs">مشاهده فایل‌ها و دانلود</a>
                     </div>

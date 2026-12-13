@@ -67,12 +67,38 @@ class DatabaseSeeder extends Seeder
             'contact_phone' => '02191002030',
             'card_number' => '6037997512345678',
             'card_holder' => 'شرکت بازی‌فایل آکادمی',
-            'payment_instructions' => 'مبلغ دوره را به شماره کارت بالا واریز کنید و سپس فرم درخواست فعال‌سازی را با شماره پیگیری واریز ثبت کنید. بررسی معمولاً کمتر از ۲۴ ساعت طول می‌کشد. در صورت نیاز از طریق تیکت پشتیبانی با ما در تماس باشید.',
+            'payment_instructions' => 'مبلغ دوره را به شماره کارت بالا واریز کنید و سپس فرم درخواست فعال‌سازی را با شماره پیگیری واریز و تصویر رسید ثبت کنید. بررسی معمولاً کمتر از ۲۴ ساعت طول می‌کشد. در صورت نیاز از طریق تیکت پشتیبانی با ما در تماس باشید.',
             'default_permission_days' => 30,
             'default_max_downloads' => 10,
             'download_link_ttl_minutes' => 15,
             'otp_expire_minutes' => 5,
             'otp_resend_seconds' => 60,
+            'default_theme' => 'light',
+            'home_hero_title' => 'از صفر تا {ساخت بازی} واقعی',
+            'home_hero_subtitle' => 'دوره‌های پروژه‌محور با فایل‌های کامل، سورس‌کدها و پشتیبانی واقعی؛ دسترسی پس از تأیید پرداخت، در چند دقیقه فعال می‌شود.',
+            'home_hero_image' => null,
+            'home_features_title' => '',
+            'home_feature_1_title' => '',
+            'home_feature_1_text' => '',
+            'home_feature_2_title' => '',
+            'home_feature_2_text' => '',
+            'home_feature_3_title' => '',
+            'home_feature_3_text' => '',
+            'home_feature_4_title' => '',
+            'home_feature_4_text' => '',
+            'home_steps_title' => 'فرایند {دریافت دوره}',
+            'home_steps_subtitle' => 'در چهار مرحله ساده به دوره دسترسی پیدا کنید',
+            'home_step_1_title' => '',
+            'home_step_1_text' => '',
+            'home_step_2_title' => '',
+            'home_step_2_text' => '',
+            'home_step_3_title' => '',
+            'home_step_3_text' => '',
+            'home_step_4_title' => '',
+            'home_step_4_text' => '',
+            'home_cta_title' => 'آماده‌اید اولین بازی خود را بسازید؟',
+            'home_cta_text' => 'همین حالا ثبت‌نام کنید و مسیر حرفه‌ای بازی‌سازی را با پشتیبانی کامل شروع کنید.',
+            'about_title' => '',
         ];
 
         $repository = app(\Spatie\LaravelSettings\SettingsRepositories\SettingsRepository::class);
@@ -121,7 +147,12 @@ class DatabaseSeeder extends Seeder
             $course = Course::create($data + [
                 'status' => CourseStatus::Published,
                 'sort' => $index,
+                'discount_percent' => $data['slug'] === 'unreal-engine-5-3d' ? 20 : 0,
             ]);
+
+            // فصل‌های نمونه هر دوره
+            $chapter1 = $course->chapters()->create(['title' => 'فصل اول: شروع و پایه‌ها', 'sort' => 1]);
+            $chapter2 = $course->chapters()->create(['title' => 'فصل دوم: سورس و رفرنس', 'sort' => 2]);
 
             // فایل‌های نمونه هر دوره
             $demoFiles = [
@@ -138,6 +169,7 @@ class DatabaseSeeder extends Seeder
                         'type' => $fileData['type'],
                         'source' => FileSource::External,
                         'external_url' => 'https://docs.unity3d.com/Packages/com.unity.2d.animation@9.0/manual/index.html',
+                        'chapter_id' => $i < 2 ? $chapter1->id : $chapter2->id,
                         'sort' => $i,
                     ]);
                 } else {
@@ -148,6 +180,7 @@ class DatabaseSeeder extends Seeder
                         'file_path' => $this->makeDemoFile($course->id, $fileData['type'], $i),
                         'original_name' => ($fileData['type'] === FileType::Source ? 'source-pack.zip' : 'lesson.zip'),
                         'size_bytes' => null,
+                        'chapter_id' => $i < 2 ? $chapter1->id : $chapter2->id,
                         'sort' => $i,
                     ]);
                 }
@@ -173,6 +206,15 @@ class DatabaseSeeder extends Seeder
             'note' => 'خرید کارت به کارت - تأیید شده',
             'granted_by' => $admin->id,
         ]);
+
+        // شمارش مصرف نمونه به‌تفکیک فایل برای مجوز بالا
+        $unity->files()->where('source', 'local')->orderBy('sort')->take(2)->get()->each(
+            fn ($f, $i) => \App\Models\PermissionFileUsage::create([
+                'permission_id' => \App\Models\DownloadPermission::where('user_id', $demo->id)->where('course_id', $unity->id)->first()->id,
+                'file_id' => $f->id,
+                'used_downloads' => $i === 0 ? 2 : 0,
+            ])
+        );
 
         // مجوز نامحدود برای کاربر دوم روی Godot
         $godot = Course::where('slug', 'godot-4-indie')->first();

@@ -14,6 +14,7 @@ class AccessRequest extends Model
         'status',
         'tracking_code',
         'user_note',
+        'receipt_path',
         'admin_note',
         'handled_by',
         'handled_at',

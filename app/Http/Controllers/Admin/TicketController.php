@@ -20,7 +20,8 @@ class TicketController extends Controller
             ->withCount('messages')
             ->when($status === 'active', fn ($q) => $q->where('status', '!=', TicketStatus::Closed))
             ->when(in_array($status, ['open', 'answered', 'closed']), fn ($q) => $q->where('status', $status))
-            ->orderByRaw("FIELD(status, 'open', 'answered', 'closed')")
+            // ترتیب وضعیت‌ها: باز، پاسخ‌داده، بسته (سازگار با MySQL و SQLite)
+            ->orderByRaw("CASE status WHEN 'open' THEN 0 WHEN 'answered' THEN 1 ELSE 2 END")
             ->latest('last_reply_at')
             ->paginate(15)
             ->withQueryString();
@@ -46,6 +47,11 @@ class TicketController extends Controller
     {
         $data = $request->validate([
             'body' => ['required', 'string', 'min:2', 'max:5000'],
+            'attachment' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+        ], [
+            'attachment.image' => 'فایل پیوست باید تصویر باشد.',
+            'attachment.mimes' => 'تصویر پیوست می‌تواند JPG، PNG، WebP یا GIF باشد.',
+            'attachment.max' => 'حجم تصویر پیوست حداکثر ۴ مگابایت است.',
         ]);
 
         TicketMessage::create([
@@ -53,6 +59,9 @@ class TicketController extends Controller
             'user_id' => $request->user()->id,
             'is_staff' => true,
             'body' => $data['body'],
+            'attachment_path' => $request->hasFile('attachment')
+                ? $request->file('attachment')->store('tickets', 'local')
+                : null,
         ]);
 
         $ticket->update([

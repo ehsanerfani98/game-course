@@ -91,8 +91,10 @@ DB_PASSWORD=...
 # 3) مایگریشن و داده نمونه
 php artisan migrate --seed
 
-# 4) لینک ذخیره‌سازی
-php artisan storage:link
+# 4) ذخیره‌سازی (بدون نیاز به Symbolic Link)
+# فایل‌های عمومی مستقیماً در public/uploads ذخیره می‌شوند و نیازی به storage:link نیست.
+# فقط هنگام ارتقا از نسخه‌های قبلی، فایل‌های عمومی قبلی را منتقل کنید:
+php artisan app:migrate-uploads
 
 # 5) ساخت assetها
 npm run build
@@ -157,6 +159,16 @@ resources/views/
 ├── panel/    داشبورد، دوره‌های من، تیکت‌ها، پروفایل
 └── admin/    داشبورد، کاربران، دوره‌ها، درخواست‌ها، مجوزها، تیکت‌ها، تنظیمات، لاگ
 ```
+
+## ارتقا از نسخه‌های قبلی
+
+```bash
+git pull                      # فایل‌های build شده هم داخل ریپو هستند و نیازی به npm روی هاست نیست
+php artisan migrate --force   # جدول‌های جدید (فصل‌ها، رسانه، سهمیه هر فایل، رسید، پیوست تیکت)
+php artisan app:migrate-uploads   # انتقال کاورها از storage/app/public به public/uploads (بدون سیم‌لینک)
+```
+
+> دیگر نیازی به `php artisan storage:link` نیست؛ روی هاست‌های اشتراکی که Symbolic Link را پشتیبانی نمی‌کنند هم همه چیز کار می‌کند.
 
 ## جریان فروش (کارت به کارت)
 

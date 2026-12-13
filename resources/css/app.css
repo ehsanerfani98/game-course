@@ -180,3 +180,96 @@
 ::-webkit-scrollbar-thumb:hover { background: rgb(30 179 91 / 0.6); }
 
 html { scroll-behavior: smooth; }
+
+/* ================= خوانایی سلکت‌ها (پس‌زمینه متن = رنگ متن نباشد) ================= */
+select.input-base option,
+select option {
+    color: #242424;
+    background-color: #ffffff;
+}
+
+html.dark select.input-base option,
+html.dark select option {
+    color: #e7e7e7;
+    background-color: #1c1c1c;
+}
+
+/* منوی کشویی بومی در حالت تاریک با اسکیم تیره رندر می‌شود */
+html.dark {
+    color-scheme: dark;
+}
+
+/* ================= خروجی ادیتور متن (توضیحات دوره / درباره ما) ================= */
+.rich-text {
+    @apply text-sm leading-8 text-slate-600 dark:text-slate-300;
+}
+
+.rich-text h1, .rich-text h2, .rich-text h3, .rich-text h4 {
+    @apply mb-3 mt-5 font-bold text-slate-800 first:mt-0 dark:text-slate-100;
+}
+
+.rich-text h1 { @apply text-xl; }
+.rich-text h2 { @apply text-lg; }
+.rich-text h3 { @apply text-base; }
+
+.rich-text p { @apply my-3 first:mt-0 last:mb-0; }
+
+.rich-text ul, .rich-text ol {
+    @apply my-3 space-y-1.5 pr-5;
+}
+
+.rich-text ul { @apply list-disc; }
+.rich-text ol { @apply list-decimal; }
+
+.rich-text a {
+    @apply font-medium text-primary-600 underline decoration-primary-400/50 underline-offset-4 hover:text-primary-700 dark:text-primary-300;
+}
+
+.rich-text img {
+    @apply my-4 max-w-full rounded-xl border border-slate-200 dark:border-white/10;
+}
+
+.rich-text blockquote {
+    @apply my-4 border-r-4 border-primary-400/60 bg-primary-500/5 px-4 py-2 text-slate-600 dark:text-slate-300;
+}
+
+.rich-text pre {
+    @apply my-4 overflow-x-auto rounded-xl bg-slate-800 p-4 text-left text-xs text-slate-100;
+}
+
+.rich-text table {
+    @apply my-4 w-full border border-slate-200 text-right dark:border-white/10;
+}
+
+.rich-text table th, .rich-text table td {
+    @apply border border-slate-200 px-3 py-2 dark:border-white/10;
+}
+
+/* ================= درگ دراپ (Sortable) ================= */
+.drag-handle {
+    @apply cursor-grab text-slate-300 transition hover:text-primary-500 active:cursor-grabbing dark:text-slate-600 dark:hover:text-primary-300;
+}
+
+.sortable-ghost {
+    @apply opacity-40;
+}
+
+.sortable-chosen {
+    @apply bg-primary-500/5;
+}
+
+.sortable-drag {
+    @apply shadow-xl;
+}
+
+/* ================= ادیتور جودیت ================= */
+.jodit-container {
+    border-radius: 0.75rem !important;
+    border-color: rgb(212 212 212) !important;
+    direction: rtl;
+    text-align: right;
+}
+
+.jodit-container.jodit_reset-dark-theme {
+    border-color: rgb(255 255 255 / 0.1) !important;
+}

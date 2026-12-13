@@ -35,6 +35,12 @@ class TicketController extends Controller
             'subject' => ['required', 'string', 'min:3', 'max:200'],
             'priority' => ['required', 'in:'.implode(',', array_column(TicketPriority::cases(), 'value'))],
             'body' => ['required', 'string', 'min:5', 'max:5000'],
+            // پیوست تصویری تیکت
+            'attachment' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+        ], [
+            'attachment.image' => 'فایل پیوست باید تصویر باشد.',
+            'attachment.mimes' => 'تصویر پیوست می‌تواند JPG، PNG، WebP یا GIF باشد.',
+            'attachment.max' => 'حجم تصویر پیوست حداکثر ۴ مگابایت است.',
         ]);
 
         $ticket = Ticket::create([
@@ -50,6 +56,7 @@ class TicketController extends Controller
             'user_id' => auth()->id(),
             'is_staff' => false,
             'body' => $data['body'],
+            'attachment_path' => $this->storeAttachment($request),
         ]);
 
         return redirect()->route('panel.tickets.show', $ticket)->with('status', 'تیکت شما ثبت شد.');
@@ -63,6 +70,11 @@ class TicketController extends Controller
 
         $data = $request->validate([
             'body' => ['required', 'string', 'min:2', 'max:5000'],
+            'attachment' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+        ], [
+            'attachment.image' => 'فایل پیوست باید تصویر باشد.',
+            'attachment.mimes' => 'تصویر پیوست می‌تواند JPG، PNG، WebP یا GIF باشد.',
+            'attachment.max' => 'حجم تصویر پیوست حداکثر ۴ مگابایت است.',
         ]);
 
         TicketMessage::create([
@@ -70,6 +82,7 @@ class TicketController extends Controller
             'user_id' => auth()->id(),
             'is_staff' => false,
             'body' => $data['body'],
+            'attachment_path' => $this->storeAttachment($request),
         ]);
 
         $ticket->update([
@@ -92,5 +105,15 @@ class TicketController extends Controller
     private function authorizeTicket(Ticket $ticket): void
     {
         abort_unless($ticket->user_id === auth()->id() || auth()->user()->isAdmin(), 403);
+    }
+
+    /** ذخیره تصویر پیوست در مسیر خصوصی هاست */
+    private function storeAttachment(Request $request): ?string
+    {
+        if (! $request->hasFile('attachment')) {
+            return null;
+        }
+
+        return $request->file('attachment')->store('tickets', 'local');
     }
 }

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Enums\UserRole;
 use App\Models\Course;
 use App\Models\User;
 use App\Services\DownloadService;
 use App\Services\Sms\IppanelService;
+use App\Support\Persian;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -47,6 +49,36 @@ class UserController extends Controller
         $courses = Course::orderBy('title')->get();
 
         return view('admin.users.show', compact('user', 'permissions', 'requests', 'courses'));
+    }
+
+    /** ویرایش اطلاعات کاربر در پنل مدیریت */
+    public function update(Request $request, User $user): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['nullable', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:191', 'unique:users,email,'.$user->id],
+            'mobile' => ['required', 'string', 'max:15', 'unique:users,mobile,'.$user->id],
+            'role' => ['required', 'in:'.implode(',', array_column(UserRole::cases(), 'value'))],
+        ], [
+            'mobile.required' => 'شماره موبایل الزامی است.',
+            'mobile.unique' => 'این شماره موبایل قبلاً برای کاربر دیگری ثبت شده است.',
+            'email.unique' => 'این ایمیل قبلاً برای کاربر دیگری ثبت شده است.',
+            'email.email' => 'ایمیل واردشده معتبر نیست.',
+        ]);
+
+        // نرمال‌سازی شماره موبایل
+        $data['mobile'] = Persian::normalizeMobile($data['mobile']);
+
+        if (! Persian::isValidMobile($data['mobile'])) {
+            return back()->withErrors(['mobile' => 'شماره موبایل معتبر نیست. فرمت صحیح: 09xxxxxxxxx'])->withInput();
+        }
+
+        $data['name'] = $data['name'] ?? null;
+        $data['email'] = $data['email'] ?? null;
+
+        $user->update($data);
+
+        return back()->with('status', 'اطلاعات کاربر با موفقیت به‌روزرسانی شد.');
     }
 
     /** صدور مجوز دانلود برای یک کاربر مشخص */

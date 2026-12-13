@@ -11,6 +11,7 @@ class CourseFile extends Model
 {
     protected $fillable = [
         'course_id',
+        'chapter_id',
         'title',
         'description',
         'type',
@@ -33,6 +34,11 @@ class CourseFile extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    public function chapter(): BelongsTo
+    {
+        return $this->belongsTo(CourseChapter::class);
     }
 
     public function isLocal(): bool

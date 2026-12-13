@@ -16,6 +16,7 @@ class Course extends Model
         'subtitle',
         'description',
         'price',
+        'discount_percent',
         'cover_path',
         'level',
         'status',
@@ -27,6 +28,7 @@ class Course extends Model
         return [
             'level' => CourseLevel::class,
             'status' => CourseStatus::class,
+            'discount_percent' => 'integer',
         ];
     }
 
@@ -38,6 +40,11 @@ class Course extends Model
     public function files(): HasMany
     {
         return $this->hasMany(CourseFile::class)->orderBy('sort')->orderBy('id');
+    }
+
+    public function chapters(): HasMany
+    {
+        return $this->hasMany(CourseChapter::class)->orderBy('sort')->orderBy('id');
     }
 
     public function permissions(): HasMany
@@ -58,6 +65,18 @@ class Course extends Model
     public function isFree(): bool
     {
         return (int) $this->price <= 0;
+    }
+
+    /** آیا دوره تخفیف فعال دارد؟ */
+    public function hasDiscount(): bool
+    {
+        return (int) $this->discount_percent > 0 && (int) $this->price > 0;
+    }
+
+    /** قیمت نهایی پس از درصد تخفیف */
+    public function finalPrice(): int
+    {
+        return final_price((int) $this->price, (int) $this->discount_percent);
     }
 
     public function filesCount(): int

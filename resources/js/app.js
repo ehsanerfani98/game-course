@@ -1,4 +1,7 @@
 import $ from 'jquery';
+import Sortable from 'sortablejs';
+import { Jodit } from 'jodit';
+import 'jodit/es2021/jodit.min.css';
 
 window.$ = window.jQuery = $;
 
@@ -9,8 +12,14 @@ $.ajaxSetup({
 });
 
 /* ==================== تم روشن / تاریک ==================== */
+function resolveTheme(theme) {
+    if (theme === 'dark' || theme === 'light') return theme;
+    // حالت سیستم: بر اساس تنظیم سیستم‌عامل کاربر
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
 function applyTheme(theme) {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
+    document.documentElement.classList.toggle('dark', resolveTheme(theme) === 'dark');
     try {
         localStorage.setItem('theme', theme);
     } catch (e) {}
@@ -18,6 +27,16 @@ function applyTheme(theme) {
 
 $(document).on('click', '[data-theme-toggle]', function () {
     applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+});
+
+// اگر تم پیش‌فرض از پنل مدیریت به حالت سیستم تغییر کرده و کاربر انتخابی ذخیره نکرده
+$(window).on('load', function () {
+    try {
+        if (localStorage.getItem('theme') === null) {
+            const def = document.documentElement.dataset.defaultTheme || 'light';
+            document.documentElement.classList.toggle('dark', resolveTheme(def) === 'dark');
+        }
+    } catch (e) {}
 });
 
 /* ==================== پیام‌های شناور ==================== */
@@ -203,4 +222,102 @@ $(document).on('click', '[data-sidebar-toggle]', function () {
 $(document).on('click', '#sidebar-backdrop', function () {
     $('#panel-sidebar').addClass('translate-x-full');
     $(this).addClass('hidden');
+});
+
+/* ==================== ادیتور متن (Jodit) ==================== */
+$('[data-editor]').each(function () {
+    const $textarea = $(this);
+
+    Jodit.make(this, {
+        language: 'fa',
+        rtl: true,
+        height: 320,
+        maxWidth: '100%',
+        saveHTMLInFile: false,
+        enableDragAndDropFileToEditor: true,
+        uploader: {
+            url: $textarea.data('editor-upload') || '',
+            format: 'json',
+            filesVariable: 'file',
+            headers: { 'X-CSRF-TOKEN': CSRF },
+            isSuccess: function (resp) {
+                return resp && resp.url;
+            },
+            getMessage: function (resp) {
+                return resp && resp.message ? resp.message : 'خطا در آپلود تصویر';
+            },
+            process: function (resp) {
+                return { files: resp && resp.url ? [resp.url] : [], message: resp ? resp.message : '' };
+            },
+            error: function () {
+                showToast('error', 'آپلود تصویر ناموفق بود');
+            },
+            defaultHandlerSuccess: function (data) {
+                if (data && data.files && data.files.length) {
+                    this.selection.insertImage(data.files[0]);
+                }
+            },
+        },
+        buttons: [
+            'undo', 'redo', '|',
+            'bold', 'strikethrough', 'underline', 'italic', '|',
+            'ul', 'ol', '|',
+            'outdent', 'indent', '|',
+            'fontsize', 'font', 'paragraph', '|',
+            'image', 'link', '|',
+            'align', 'cut', 'copy', 'paste', '|',
+            'hr', 'symbols', 'table', '|',
+            'source', 'fullsize',
+        ],
+    });
+});
+
+/* ==================== درگ دراپ ترتیب فصل‌ها و فایل‌ها ==================== */
+$('[data-files-board]').each(function () {
+    const $board = $(this);
+    const reorderChaptersUrl = $board.data('reorder-chapters');
+    const reorderFilesUrl = $board.data('reorder-files');
+
+    function serializeBoard() {
+        // ترتیب فصل‌ها
+        const chapterOrder = $board.find('[data-chapter-id]').map(function () {
+            return $(this).data('chapter-id');
+        }).get();
+
+        if (reorderChaptersUrl && chapterOrder.length) {
+            $.post(reorderChaptersUrl, { order: chapterOrder });
+        }
+
+        // ترتیب فایل‌ها (شامل جابجایی بین فصل‌ها)
+        if (reorderFilesUrl) {
+            const items = [];
+            $board.find('[data-chapter-id]').each(function () {
+                const chapterId = $(this).data('chapter-id') || null;
+                $(this).find('[data-file-id]').each(function () {
+                    items.push({ file_id: $(this).data('file-id'), chapter_id: chapterId });
+                });
+            });
+            $.post(reorderFilesUrl, { items });
+        }
+    }
+
+    $board.find('[data-sortable-chapters]').each(function () {
+        new Sortable(this, {
+            handle: '[data-chapter-handle]',
+            animation: 180,
+            onEnd: serializeBoard,
+        });
+    });
+
+    $board.find('[data-sortable-files]').each(function () {
+        new Sortable(this, {
+            group: 'course-files',
+            handle: '[data-file-handle]',
+            animation: 180,
+            onEnd: function () {
+                // ترتیب و فصل همه فایل‌ها از روی وضعیت فعلی صفحه ذخیره می‌شود
+                serializeBoard();
+            },
+        });
+    });
 });

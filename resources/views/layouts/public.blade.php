@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" data-default-theme="{{ $settings->default_theme ?? 'light' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,10 +8,16 @@
     <title>@yield('title', 'خانه') | {{ $settings->site_name }}</title>
     <script>
         (function () {
-            try {
-                var t = localStorage.getItem('theme') || 'light';
-                if (t === 'dark') document.documentElement.classList.add('dark');
-            } catch (e) {}
+            // تم ذخیره‌شده کاربر، در غیر این صورت تم پیش‌فرض از تنظیمات پنل مدیریت
+            var t = null;
+            try { t = localStorage.getItem('theme'); } catch (e) {}
+            if (t !== 'light' && t !== 'dark') {
+                t = '{{ $settings->default_theme ?? 'light' }}';
+            }
+            if (t === 'system') {
+                t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            if (t === 'dark') document.documentElement.classList.add('dark');
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])

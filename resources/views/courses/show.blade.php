@@ -30,7 +30,7 @@
 
                 @if($course->cover_path)
                     <div class="w-full max-w-xs lg:w-72">
-                        <img src="{{ asset('storage/'.$course->cover_path) }}" alt="{{ $course->title }}" class="w-full rounded-2xl border border-slate-200 object-cover shadow-lg dark:border-white/10">
+                        <img src="{{ asset('uploads/'.$course->cover_path) }}" alt="{{ $course->title }}" class="w-full rounded-2xl border border-slate-200 object-cover shadow-lg dark:border-white/10">
                     </div>
                 @endif
             </div>
@@ -43,7 +43,12 @@
             <div class="min-w-0 space-y-6 lg:col-span-2">
                 <div class="card p-6">
                     <h2 class="mb-4 text-lg font-bold">درباره این دوره</h2>
-                    <div class="whitespace-pre-line text-sm leading-8 text-slate-600 dark:text-slate-300">{{ $course->description ?: 'توضیحاتی برای این دوره ثبت نشده است.' }}</div>
+                    @if($course->description && str_contains($course->description, '<'))
+                        {{-- خروجی ادیتور متن (HTML) --}}
+                        <div class="rich-text">{!! $course->description !!}</div>
+                    @else
+                        <div class="whitespace-pre-line text-sm leading-8 text-slate-600 dark:text-slate-300">{{ $course->description ?: 'توضیحاتی برای این دوره ثبت نشده است.' }}</div>
+                    @endif
                 </div>
 
                 <div class="card p-6">
@@ -51,28 +56,39 @@
                     @if($course->files->isEmpty())
                         <p class="text-sm text-slate-400">فایلی برای این دوره ثبت نشده است.</p>
                     @else
-                        <ul class="divide-y divide-slate-100 dark:divide-white/5">
-                            @foreach($course->files as $file)
-                                <li class="flex items-center gap-3 py-3">
-                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ $file->type->value === 'video' ? 'bg-accent-500/10 text-accent-500 dark:text-accent-300' : ($file->type->value === 'source' ? 'bg-primary-500/10 text-primary-500 dark:text-primary-300' : 'bg-slate-500/10 text-slate-500 dark:text-slate-300') }}">
-                                        <svg class="h-4.5 w-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
-                                            @if($file->type->value === 'video')
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.6V8.4L15.5 12 12 15.6Z"/>
-                                            @else
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Zm-2-16v4h4"/>
-                                            @endif
-                                        </svg>
-                                    </span>
-                                    <div class="min-w-0 flex-1">
-                                        <div class="truncate text-sm font-semibold">{{ $file->title }}</div>
-                                        <div class="mt-0.5 text-xs text-slate-400">{{ $file->type->label() }} @if($file->size_bytes) • {{ human_size($file->size_bytes) }} @endif</div>
-                                    </div>
-                                    <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-500/10 text-slate-400" title="نیازمند دسترسی">
-                                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-7-9h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm3 1V5a4 4 0 1 1 8 0v2"/></svg>
-                                    </span>
-                                </li>
+                        @php($courseFiles = $course->files)
+                        @php($chapters = $course->chapters)
+                        @php($withoutChapter = $courseFiles->whereNull('chapter_id'))
+                        @if($chapters->isNotEmpty())
+                            @foreach($chapters as $chapter)
+                                @php($chapterFiles = $courseFiles->where('chapter_id', $chapter->id))
+                                @if($chapterFiles->isNotEmpty())
+                                    <h3 class="mb-2 mt-4 flex items-center gap-2 text-sm font-bold first:mt-0">
+                                        <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-primary-500/10 text-[11px] font-bold text-primary-600 dark:text-primary-300">{{ $loop->iteration }}</span>
+                                        {{ $chapter->title }}
+                                    </h3>
+                                    <ul class="divide-y divide-slate-100 dark:divide-white/5">
+                                        @foreach($chapterFiles as $file)
+                                            @include('partials.course-file-row', ['file' => $file])
+                                        @endforeach
+                                    </ul>
+                                @endif
                             @endforeach
-                        </ul>
+                            @if($withoutChapter->isNotEmpty())
+                                <h3 class="mb-2 mt-5 text-sm font-bold">سایر فایل‌ها</h3>
+                                <ul class="divide-y divide-slate-100 dark:divide-white/5">
+                                    @foreach($withoutChapter as $file)
+                                        @include('partials.course-file-row', ['file' => $file])
+                                    @endforeach
+                                </ul>
+                            @endif
+                        @else
+                            <ul class="divide-y divide-slate-100 dark:divide-white/5">
+                                @foreach($courseFiles as $file)
+                                    @include('partials.course-file-row', ['file' => $file])
+                                @endforeach
+                            </ul>
+                        @endif
                     @endif
                 </div>
             </div>
@@ -82,7 +98,15 @@
                 <div class="card sticky top-24 p-6">
                     <div class="text-center">
                         <div class="text-sm text-slate-500 dark:text-slate-400">قیمت دوره</div>
-                        <div class="mt-1 text-3xl font-bold text-primary-600 dark:text-primary-300">{{ money($course->price) }}</div>
+                        @if($course->hasDiscount())
+                            <div class="mt-1 text-3xl font-bold text-primary-600 dark:text-primary-300">{{ money($course->finalPrice()) }}</div>
+                            <div class="mt-1 flex items-center justify-center gap-2">
+                                <span class="text-sm text-slate-400 line-through">{{ money($course->price) }}</span>
+                                <span class="rounded-lg bg-danger-500/10 px-2 py-0.5 text-xs font-bold text-danger-600 dark:text-red-400">٪{{ fa($course->discount_percent) }} تخفیف</span>
+                            </div>
+                        @else
+                            <div class="mt-1 text-3xl font-bold text-primary-600 dark:text-primary-300">{{ money($course->price) }}</div>
+                        @endif
                     </div>
 
                     <div class="my-5 border-t border-dashed border-slate-200 dark:border-white/10"></div>
@@ -156,11 +180,16 @@
                         <div class="mb-4 rounded-xl bg-accent-500/10 p-3 text-xs leading-6 text-accent-700 dark:text-accent-300">{{ $settings->payment_instructions }}</div>
                     @endif
 
-                    <form method="POST" action="{{ route('panel.courses.request', $course) }}">
+                    <form method="POST" action="{{ route('panel.courses.request', $course) }}" enctype="multipart/form-data">
                         @csrf
                         <div class="mb-3">
                             <label class="label-base">شماره پیگیری واریز (اختیاری)</label>
                             <input type="text" name="tracking_code" dir="ltr" class="input-base" placeholder="مثلاً 123456789">
+                        </div>
+                        <div class="mb-3">
+                            <label class="label-base">تصویر رسید واریز (JPG یا PNG)</label>
+                            <input type="file" name="receipt" accept="image/png,image/jpeg,image/jpg" class="input-base !py-2 file:ml-3 file:rounded-lg file:border-0 file:bg-primary-500/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-600">
+                            @error('receipt')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
                         </div>
                         <div class="mb-4">
                             <label class="label-base">توضیح برای ادمین (اختیاری)</label>

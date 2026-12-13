@@ -39,29 +39,20 @@
     <!-- گفتگو -->
     <div class="space-y-4">
         @foreach($ticket->messages as $message)
-            <div class="flex {{ $message->is_staff ? 'justify-start' : 'justify-end' }}">
-                <div class="max-w-[85%] md:max-w-[70%]">
-                    <div class="mb-1 flex items-center gap-2 text-xs text-slate-400 {{ $message->is_staff ? '' : 'justify-end' }}">
-                        <span class="font-semibold {{ $message->is_staff ? 'text-accent-500 dark:text-accent-300' : 'text-primary-500 dark:text-primary-300' }}">
-                            {{ $message->is_staff ? 'پشتیبانی ('.$message->user->displayName().')' : $message->user->displayName() }}
-                        </span>
-                        <span>{{ jdatetime($message->created_at) }}</span>
-                    </div>
-                    <div class="rounded-2xl rounded-tl-sm border p-4 text-sm leading-7 {{ $message->is_staff
-                        ? 'border-accent-500/30 bg-accent-500/10 text-slate-700 dark:text-slate-200'
-                        : 'border-primary-500/30 bg-primary-500/10 text-slate-700 dark:text-slate-200' }}">
-                        {{ $message->body }}
-                    </div>
-                </div>
-            </div>
+            @include('partials.ticket-message', ['message' => $message, 'showStaffName' => true])
         @endforeach
     </div>
 
     <div class="card mt-6 p-5">
-        <form method="POST" action="{{ route('admin.tickets.reply', $ticket) }}">
+        <form method="POST" enctype="multipart/form-data" action="{{ route('admin.tickets.reply', $ticket) }}">
             @csrf
             <label class="label-base">پاسخ پشتیبانی</label>
             <textarea name="body" rows="4" required maxlength="5000" class="input-base" placeholder="پاسخ خود را بنویسید..."></textarea>
+            <div class="mt-3">
+                <input type="file" name="attachment" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" class="input-base !py-2 file:ml-3 file:rounded-lg file:border-0 file:bg-primary-500/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-600">
+                <p class="mt-1 text-xs text-slate-400">می‌توانید تصویر پیوست کنید (اختیاری) — حداکثر ۴ مگابایت</p>
+                @error('attachment')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+            </div>
             <div class="mt-3">
                 <button type="submit" class="btn-primary">ارسال پاسخ</button>
             </div>

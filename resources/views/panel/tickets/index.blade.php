@@ -7,7 +7,7 @@
     <!-- ثبت تیکت جدید -->
     <div class="card mb-8 p-6">
         <h3 class="mb-4 font-bold">ثبت تیکت جدید</h3>
-        <form method="POST" action="{{ route('panel.tickets.store') }}">
+        <form method="POST" enctype="multipart/form-data" action="{{ route('panel.tickets.store') }}">
             @csrf
             <div class="grid gap-4 sm:grid-cols-3">
                 <div class="sm:col-span-2">
@@ -23,10 +23,16 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="sm:col-span-3">
+                <div class="sm:col-span-2">
                     <label class="label-base">متن پیام</label>
                     <textarea name="body" rows="4" required maxlength="5000" class="input-base" placeholder="شرح کامل درخواست یا مشکل...">{{ old('body') }}</textarea>
                     @error('body')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="label-base">تصویر پیوست (اختیاری)</label>
+                    <input type="file" name="attachment" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" class="input-base !py-2 file:ml-3 file:rounded-lg file:border-0 file:bg-primary-500/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-600">
+                    <p class="mt-1 text-xs text-slate-400">JPG، PNG، WebP یا GIF — حداکثر ۴ مگابایت</p>
+                    @error('attachment')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
                 </div>
             </div>
             <div class="mt-4">

@@ -12,7 +12,7 @@
     <!-- وضعیت دسترسی -->
     @if($permission && $permission->isUsable())
         <div class="card mb-6 p-6">
-            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     @include('components.badge', ['color' => 'emerald', 'slot' => 'دسترسی فعال'])
                     <span class="text-sm text-slate-500 dark:text-slate-400">
@@ -23,20 +23,10 @@
                     </span>
                 </div>
                 <div class="text-xs text-slate-400">
-                    هر کلیک روی «دریافت لینک» یک لینک امن با اعتبار {{ fa(config('services.downloads.link_ttl')) }} دقیقه می‌سازد.
+                    هر کلیک روی «دریافت لینک» یک لینک امن با اعتبار {{ fa($ttl) }} دقیقه می‌سازد.
                 </div>
             </div>
-            <div class="flex items-center gap-3">
-                <span class="text-xs text-slate-500 dark:text-slate-400">سهمیه دانلود:</span>
-                @if($permission->max_downloads)
-                    <div class="h-2 w-52 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                        <div class="h-full rounded-full bg-gradient-to-l from-primary-500 to-accent-400" style="width: {{ min(100, round($permission->used_downloads / max(1, $permission->max_downloads) * 100)) }}%"></div>
-                    </div>
-                    <span class="text-xs font-semibold">{{ fa($permission->used_downloads) }} از {{ fa($permission->max_downloads) }}</span>
-                @else
-                    <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">نامحدود (تاکنون {{ fa($permission->used_downloads) }} دانلود)</span>
-                @endif
-            </div>
+            <p class="text-xs leading-6 text-slate-400">سهمیه دانلود برای هر فایل (هر لینک دانلود) جداگانه محاسبه می‌شود؛ دانلود یک فایل از سهمیه بقیه فایل‌ها کم نمی‌کند.</p>
         </div>
     @elseif($permission && $permission->status->value === 'revoked')
         <div class="card mb-6 p-6 text-sm text-rose-500">دسترسی این دوره برای شما لغو شده است. برای اطلاعات بیشتر تیکت پشتیبانی ثبت کنید.</div>
@@ -44,13 +34,14 @@
         <div class="card mb-6 p-6 text-sm text-amber-600 dark:text-amber-300">
             دسترسی شما به این دوره در تاریخ <span class="font-bold">{{ jdate($permission->expires_at) }}</span> منقضی شده است. برای تمدید، تیکت پشتیبانی ثبت کنید.
         </div>
-    @elseif($permission && $permission->isExhausted())
-        <div class="card mb-6 p-6 text-sm text-amber-600 dark:text-amber-300">سهمیه دانلود شما برای این دوره به پایان رسیده است. برای افزایش سهمیه، تیکت پشتیبانی ثبت کنید.</div>
     @elseif($request && $request->status->value === 'pending')
         <div class="card mb-6 p-6 text-sm text-amber-600 dark:text-amber-300">
             درخواست فعال‌سازی شما در تاریخ {{ jdate($request->created_at) }} ثبت شده و در انتظار بررسی ادمین است.
             @if($request->tracking_code)
                 <span class="block mt-1 text-xs">شماره پیگیری واریز: {{ fa($request->tracking_code) }}</span>
+            @endif
+            @if($request->receipt_path)
+                <span class="block mt-1 text-xs">تصویر رسید: ثبت شده ✓</span>
             @endif
         </div>
     @elseif($request && $request->status->value === 'rejected')
@@ -75,43 +66,30 @@
         @if($course->files->isEmpty())
             <div class="border-t border-slate-100 p-8 text-center text-sm text-slate-400 dark:border-white/5">فایلی برای این دوره ثبت نشده است.</div>
         @else
-            <ul class="divide-y divide-slate-100 dark:divide-white/5">
-                @foreach($course->files as $file)
-                    <li class="flex flex-wrap items-center gap-3 px-5 py-4">
-                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $file->type->value === 'video' ? 'bg-accent-500/10 text-accent-500 dark:text-accent-300' : ($file->type->value === 'source' ? 'bg-primary-500/10 text-primary-500 dark:text-primary-300' : 'bg-slate-500/10 text-slate-500 dark:text-slate-300') }}">
-                            @if($file->type->value === 'video')
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.6V8.4L15.5 12 12 15.6Z"/></svg>
-                            @elseif($file->type->value === 'source')
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l-4 3 4 3m8-6 4 3-4 3m-3-10l-2 14"/></svg>
-                            @else
-                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Zm-2-16v4h4"/></svg>
-                            @endif
-                        </span>
-
-                        <div class="min-w-0 flex-1">
-                            <div class="text-sm font-semibold">{{ $file->title }}</div>
-                            <div class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-400">
-                                <span>{{ $file->type->label() }}</span>
-                                <span>•</span>
-                                <span>{{ $file->source->label() }}</span>
-                                @if($file->size_bytes)<span>•</span><span>{{ human_size($file->size_bytes) }}</span>@endif
-                                @if($file->downloads_count > 0)<span>•</span><span>{{ fa($file->downloads_count) }} دانلود</span>@endif
-                            </div>
-                        </div>
-
-                        @if($permission && $permission->isUsable())
-                            <button data-file-link="{{ route('panel.files.link', $file) }}"
-                                    class="btn-primary !px-4 !py-2 text-xs">
-                                دریافت لینک دانلود
-                            </button>
-                        @else
-                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-500/10 text-slate-400" title="نیازمند دسترسی">
-                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-7-9h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm3 1V5a4 4 0 1 1 8 0v2"/></svg>
-                            </span>
-                        @endif
-                    </li>
-                @endforeach
-            </ul>
+            @php($withoutChapter = $course->files->whereNull('chapter_id'))
+            @foreach($course->chapters as $chapter)
+                @php($chapterFiles = $course->files->where('chapter_id', $chapter->id))
+                @if($chapterFiles->isNotEmpty())
+                    <div class="border-t border-slate-100 px-5 py-2.5 text-xs font-bold text-slate-500 dark:border-white/5 dark:text-slate-400">
+                        {{ $chapter->title }}
+                    </div>
+                    <ul class="divide-y divide-slate-100 dark:divide-white/5">
+                        @foreach($chapterFiles as $file)
+                            @include('partials.panel-course-file-row', ['file' => $file])
+                        @endforeach
+                    </ul>
+                @endif
+            @endforeach
+            @if($withoutChapter->isNotEmpty())
+                @if($course->chapters->isNotEmpty())
+                    <div class="border-t border-slate-100 px-5 py-2.5 text-xs font-bold text-slate-500 dark:border-white/5 dark:text-slate-400">سایر فایل‌ها</div>
+                @endif
+                <ul class="divide-y divide-slate-100 dark:divide-white/5">
+                    @foreach($withoutChapter as $file)
+                        @include('partials.panel-course-file-row', ['file' => $file])
+                    @endforeach
+                </ul>
+            @endif
         @endif
     </div>
 @endsection

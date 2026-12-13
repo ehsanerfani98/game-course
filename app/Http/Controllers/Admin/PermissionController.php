@@ -77,9 +77,10 @@ class PermissionController extends Controller
         return back()->with('status', 'تاریخ انقضا تمدید شد.');
     }
 
-    /** صفر کردن شمارنده دانلود */
+    /** صفر کردن شمارنده دانلود (کل مجوز و به‌تفکیک هر فایل) */
     public function reset(DownloadPermission $permission): RedirectResponse
     {
+        $permission->fileUsages()->delete();
         $permission->update(['used_downloads' => 0]);
 
         return back()->with('status', 'شمارنده دانلود صفر شد.');

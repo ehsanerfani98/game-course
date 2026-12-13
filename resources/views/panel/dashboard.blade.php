@@ -16,8 +16,8 @@
             'icon' => '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a2 2 0 0 1 2 2v13.5a1.5 1.5 0 0 1-1.5 1.5H6.5A2.5 2.5 0 0 1 4 17.5v-12Z"/></svg>',
         ])
         @include('components.stat-card', [
-            'title' => 'دانلودهای باقیمانده',
-            'value' => $stats['remaining_downloads'] >= 9999 ? '∞' : fa($stats['remaining_downloads']),
+            'title' => 'کل دانلودهای انجام‌شده',
+            'value' => fa($stats['total_downloads']),
             'icon' => '<svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>',
         ])
         @include('components.stat-card', [
@@ -57,7 +57,7 @@
                             <th class="table-th">دوره</th>
                             <th class="table-th">وضعیت</th>
                             <th class="table-th">تاریخ انقضا</th>
-                            <th class="table-th">مصرف دانلود</th>
+                            <th class="table-th">دانلودها</th>
                             <th class="table-th"></th>
                         </tr>
                     </thead>
@@ -71,8 +71,6 @@
                                         @include('components.badge', ['color' => 'rose', 'slot' => 'لغو شده'])
                                     @elseif($expired)
                                         @include('components.badge', ['color' => 'amber', 'slot' => 'منقضی'])
-                                    @elseif($p->isExhausted())
-                                        @include('components.badge', ['color' => 'amber', 'slot' => 'سهمیه تمام شد'])
                                     @else
                                         @include('components.badge', ['color' => 'emerald', 'slot' => 'فعال'])
                                     @endif
@@ -87,12 +85,8 @@
                                 </td>
                                 <td class="table-td">
                                     @if($p->max_downloads)
-                                        <div class="flex w-36 items-center gap-2">
-                                            <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                                                <div class="h-full rounded-full {{ $p->remainingDownloads() === 0 ? 'bg-rose-500' : 'bg-gradient-to-l from-primary-500 to-accent-400' }}" style="width: {{ min(100, round($p->used_downloads / max(1, $p->max_downloads) * 100)) }}%"></div>
-                                            </div>
-                                            <span class="text-xs text-slate-500">{{ fa($p->used_downloads) }}/{{ fa($p->max_downloads) }}</span>
-                                        </div>
+                                        {{-- سهمیه به‌تفکیک فایل است؛ اینجا فقط کل دانلودها و سقف هر فایل نمایش داده می‌شود --}}
+                                        <span class="text-xs text-slate-500">{{ fa($p->used_downloads) }} دانلود — سقف هر فایل: {{ fa($p->max_downloads) }}</span>
                                     @else
                                         <span class="text-xs text-slate-400">{{ fa($p->used_downloads) }} دانلود — نامحدود</span>
                                     @endif

@@ -28,6 +28,15 @@
             </div>
 
             <div>
+                <label class="label-base">درصد تخفیف</label>
+                <div class="relative">
+                    <input type="number" name="discount_percent" min="0" max="100" class="input-base pl-9" value="{{ old('discount_percent', $course->discount_percent ?? 0) }}" placeholder="0">
+                    <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">%</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-400">اگر عدد وارد کنید، سایت قیمت اصلی را خط‌خورده و قیمت با تخفیف را نمایش می‌دهد.</p>
+            </div>
+
+            <div>
                 <label class="label-base">سطح *</label>
                 <select name="level" class="input-base">
                     @foreach(\App\Enums\CourseLevel::cases() as $level)
@@ -54,7 +63,7 @@
                 <label class="label-base">کاور دوره</label>
                 @if(isset($course) && $course->exists && $course->cover_path)
                     <div class="mb-2 flex items-center gap-3">
-                        <img data-cover-img src="{{ asset('storage/'.$course->cover_path) }}" alt="کاور فعلی" class="h-16 w-28 rounded-lg border border-slate-200 object-cover dark:border-white/10">
+                        <img data-cover-img src="{{ asset('uploads/'.$course->cover_path) }}" alt="کاور فعلی" class="h-16 w-28 rounded-lg border border-slate-200 object-cover dark:border-white/10">
                         <span class="text-xs text-slate-400">برای تغییر، فایل جدید انتخاب کنید</span>
                     </div>
                 @endif
@@ -69,7 +78,9 @@
 
             <div class="md:col-span-2">
                 <label class="label-base">توضیحات کامل</label>
-                <textarea name="description" rows="8" class="input-base" placeholder="شرح دوره، سرفصل‌ها، پیش‌نیازها...">{{ old('description', $course->description ?? '') }}</textarea>
+                <textarea name="description" rows="10" data-editor data-editor-upload="{{ route('admin.media.upload') }}" class="input-base" placeholder="شرح دوره، سرفصل‌ها، پیش‌نیازها...">{{ old('description', $course->description ?? '') }}</textarea>
+                <p class="mt-1 text-xs text-slate-400">ادیتور متن فعال است؛ می‌توانید متن را فرمت کنید و تصویر از داخل خود ادیتور بارگذاری کنید (آپلودها در بخش رسانه ثبت می‌شوند).</p>
+                @error('description')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
             </div>
         </div>
 

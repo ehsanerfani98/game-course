@@ -26,21 +26,21 @@ class DownloadController extends Controller
                 'reason' => match (true) {
                     $permission && $permission->status->value === 'revoked' => 'دسترسی این دوره برای شما لغو شده است.',
                     $permission && $permission->isExpired() => 'دسترسی شما به این دوره منقضی شده است. برای تمدید با پشتیبانی در تماس باشید.',
-                    $permission && $permission->isExhausted() => 'سهمیه دانلود شما به پایان رسیده است. برای افزایش سهمیه با پشتیبانی در تماس باشید.',
                     default => 'شما مجوز دانلود این فایل را ندارید.',
                 },
             ], 403);
         }
 
         if (! $this->downloads->consume($permission, $file, $request)) {
-            // بین صدور لینک و کلیک، مجوز باطل/منقضی/تمام شده است
+            // بین صدور لینک و کلیک، مجوز باطل/منقضی شده یا سهمیه همین فایل تمام شده است
             $permission->refresh();
 
             return response()->view('errors.download-denied', [
                 'reason' => match (true) {
                     $permission->status->value === 'revoked' => 'دسترسی این دوره برای شما لغو شده است.',
                     $permission->isExpired() => 'دسترسی شما به این دوره منقضی شده است. برای تمدید با پشتیبانی در تماس باشید.',
-                    default => 'سهمیه دانلود شما به پایان رسیده است. برای افزایش سهمیه با پشتیبانی در تماس باشید.',
+                    ! $permission->hasQuotaFor($file) => 'سهمیه دانلود این فایل به پایان رسیده است. برای افزایش سهمیه با پشتیبانی در تماس باشید.',
+                    default => 'شما مجوز دانلود این فایل را ندارید.',
                 },
             ], 403);
         }

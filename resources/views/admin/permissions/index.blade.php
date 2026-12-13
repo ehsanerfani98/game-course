@@ -87,8 +87,6 @@
                                         @include('components.badge', ['color' => 'rose', 'slot' => 'لغو شده'])
                                     @elseif($p->isExpired())
                                         @include('components.badge', ['color' => 'amber', 'slot' => 'منقضی'])
-                                    @elseif($p->isExhausted())
-                                        @include('components.badge', ['color' => 'amber', 'slot' => 'سهمیه تمام'])
                                     @else
                                         @include('components.badge', ['color' => 'emerald', 'slot' => 'فعال'])
                                     @endif

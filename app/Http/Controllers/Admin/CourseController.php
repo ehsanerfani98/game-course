@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Enums\CourseLevel;
 use App\Enums\CourseStatus;
 use App\Models\Course;
+use App\Models\CourseChapter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -57,6 +59,7 @@ class CourseController extends Controller
         $data['slug'] = $this->uniqueSlug($data['slug'] ?? null, $data['title'], $course->id);
 
         if ($request->hasFile('cover')) {
+            // فایل کاور قبلی از هاست حذف می‌شود تا فضا اشغال نماند
             if ($course->cover_path) {
                 Storage::disk('public')->delete($course->cover_path);
             }
@@ -70,22 +73,143 @@ class CourseController extends Controller
 
     public function destroy(Course $course): RedirectResponse
     {
+        // حذف فیزیکی همه فایل‌های دوره از هاست (فایل‌ها یتیم باقی نمی‌مانند)
+        foreach ($course->files as $file) {
+            if ($file->file_path && $file->isLocal()) {
+                Storage::disk('local')->delete($file->file_path);
+            }
+        }
+
         if ($course->cover_path) {
             Storage::disk('public')->delete($course->cover_path);
         }
+
+        // پاکسازی پوشه فایل‌های خصوصی دوره
+        Storage::disk('local')->deleteDirectory("files/{$course->id}");
 
         $course->delete();
 
         return redirect()->route('admin.courses.index')->with('status', 'دوره حذف شد.');
     }
 
-    /** مدیریت فایل‌های دوره */
+    /** مدیریت فایل‌ها و فصل‌های دوره */
     public function files(Course $course): View
     {
-        $course->load('files');
+        $course->load(['files.chapter', 'chapters']);
 
         return view('admin.courses.files', compact('course'));
     }
+
+    /* ==================== فصل‌ها (سرفصل‌ها) ==================== */
+
+    public function storeChapter(Request $request, Course $course): RedirectResponse
+    {
+        $data = $this->validateChapter($request);
+
+        $sort = (int) ($data['sort'] ?? ($course->chapters()->max('sort') + 1));
+
+        $course->chapters()->create([
+            'title' => $data['title'],
+            'sort' => $sort,
+        ]);
+
+        return back()->with('status', 'فصل جدید اضافه شد.');
+    }
+
+    public function updateChapter(Request $request, Course $course): RedirectResponse
+    {
+        $data = $request->validate([
+            'chapter_id' => ['required', 'exists:course_chapters,id'],
+            'title' => ['required', 'string', 'max:200'],
+            'sort' => ['nullable', 'integer', 'min:0', 'max:9999'],
+        ], [
+            'chapter_id.required' => 'فصل نامعتبر است.',
+            'title.required' => 'عنوان فصل الزامی است.',
+        ]);
+
+        $chapter = $course->chapters()->where('id', $data['chapter_id'])->firstOrFail();
+
+        $chapter->update([
+            'title' => $data['title'],
+            'sort' => $data['sort'] ?? $chapter->sort,
+        ]);
+
+        return back()->with('status', 'فصل به‌روزرسانی شد.');
+    }
+
+    public function destroyChapter(Course $course): RedirectResponse
+    {
+        $data = request()->validate(['chapter_id' => ['required', 'exists:course_chapters,id']]);
+
+        $chapter = $course->chapters()->where('id', $data['chapter_id'])->firstOrFail();
+
+        // فایل‌های این فصل حذف نمی‌شوند؛ فقط بدون فصل می‌شوند
+        $course->files()->where('chapter_id', $chapter->id)->update(['chapter_id' => null]);
+
+        $chapter->delete();
+
+        return back()->with('status', 'فصل حذف شد (فایل‌های آن بدون فصل شدند).');
+    }
+
+    /** جابجایی ترتیب فصل‌ها با درگ دراپ */
+    public function reorderChapters(Request $request, Course $course): RedirectResponse
+    {
+        $data = $request->validate([
+            'order' => ['required', 'array'],
+            'order.*' => ['integer', 'exists:course_chapters,id'],
+        ]);
+
+        $validIds = $course->chapters()->pluck('id')->all();
+        $validIds = array_map(fn ($id) => (int) $id, $validIds);
+
+        DB::transaction(function () use ($data, $validIds) {
+            foreach (array_values($data['order']) as $index => $chapterId) {
+                if (in_array((int) $chapterId, $validIds, true)) {
+                    CourseChapter::whereKey($chapterId)->update(['sort' => $index + 1]);
+                }
+            }
+        });
+
+        return back()->with('status', 'ترتیب فصل‌ها ذخیره شد.');
+    }
+
+    /** جابجایی ترتیب فایل‌ها (داخل فصل یا بین فصل‌ها) با درگ دراپ */
+    public function reorderFiles(Request $request, Course $course): RedirectResponse
+    {
+        $data = $request->validate([
+            'items' => ['required', 'array'],
+            'items.*.file_id' => ['required', 'integer', 'exists:course_files,id'],
+            'items.*.chapter_id' => ['nullable', 'integer', 'exists:course_chapters,id'],
+        ]);
+
+        $fileIds = array_map(fn ($item) => (int) $item['file_id'], $data['items']);
+        $ownFileIds = $course->files()->pluck('id')->all();
+        $ownFileIds = array_map(fn ($id) => (int) $id, $ownFileIds);
+
+        DB::transaction(function () use ($data, $ownFileIds, $course) {
+            foreach (array_values($data['items']) as $index => $item) {
+                if (! in_array((int) $item['file_id'], $ownFileIds, true)) {
+                    continue;
+                }
+
+                $chapterId = isset($item['chapter_id']) && $item['chapter_id'] !== null && $item['chapter_id'] !== ''
+                    ? (int) $item['chapter_id']
+                    : null;
+
+                DB::table('course_files')
+                    ->where('id', (int) $item['file_id'])
+                    ->where('course_id', $course->id)
+                    ->update([
+                        'chapter_id' => $chapterId,
+                        'sort' => $index + 1,
+                    ]);
+            }
+        });
+
+        return back()->with('status', 'ترتیب فایل‌ها ذخیره شد.');
+    }
+
+    /* ==================== فایل‌ها ==================== */
 
     public function storeFile(Request $request, Course $course): RedirectResponse
     {
@@ -104,6 +228,12 @@ class CourseController extends Controller
 
         $data['course_id'] = $course->id;
 
+        // فصل انتخابی باید متعلق به همین دوره باشد
+        $chapterId = $request->input('chapter_id');
+        $data['chapter_id'] = $chapterId
+            ? $course->chapters()->where('id', $chapterId)->value('id')
+            : null;
+
         $course->files()->create($data);
 
         return back()->with('status', 'فایل به دوره اضافه شد.');
@@ -116,6 +246,7 @@ class CourseController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'description' => ['nullable', 'string', 'max:1000'],
             'type' => ['required', 'in:video,source,other'],
+            'chapter_id' => ['nullable', 'exists:course_chapters,id'],
             'sort' => ['nullable', 'integer', 'min:0', 'max:9999'],
         ], [
             'file_id.required' => 'فایل نامعتبر است.',
@@ -123,10 +254,17 @@ class CourseController extends Controller
 
         $file = $course->files()->where('id', $data['file_id'])->firstOrFail();
 
+        // فصل انتخابی باید متعلق به همین دوره باشد
+        $chapterId = $data['chapter_id'] ?? null;
+        if ($chapterId) {
+            $chapterId = $course->chapters()->where('id', $chapterId)->value('id');
+        }
+
         $file->update([
             'title' => $data['title'],
             'description' => $data['description'] ?? null,
             'type' => $data['type'],
+            'chapter_id' => $chapterId ?: null,
             'sort' => $data['sort'] ?? $file->sort,
         ]);
 
@@ -139,7 +277,7 @@ class CourseController extends Controller
 
         $file = $course->files()->where('id', $data['file_id'])->firstOrFail();
 
-        if ($file->file_path && $file->source === 'local') {
+        if ($file->file_path && $file->isLocal()) {
             Storage::disk('local')->delete($file->file_path);
         }
 
@@ -154,8 +292,9 @@ class CourseController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'slug' => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9-]+$/i'],
             'subtitle' => ['nullable', 'string', 'max:300'],
-            'description' => ['nullable', 'string', 'max:20000'],
+            'description' => ['nullable', 'string', 'max:60000'],
             'price' => ['required', 'integer', 'min:0', 'max:999999999'],
+            'discount_percent' => ['nullable', 'integer', 'min:0', 'max:100'],
             'level' => ['required', 'in:'.implode(',', array_column(CourseLevel::cases(), 'value'))],
             'status' => ['required', 'in:'.implode(',', array_column(CourseStatus::cases(), 'value'))],
             'sort' => ['nullable', 'integer', 'min:0', 'max:9999'],
@@ -165,6 +304,17 @@ class CourseController extends Controller
             'price.required' => 'قیمت دوره الزامی است.',
             'slug.regex' => 'اسلاگ فقط می‌تواند شامل حروف انگلیسی، عدد و خط تیره باشد.',
             'cover.image' => 'کاور باید تصویر باشد.',
+            'discount_percent.max' => 'درصد تخفیف حداکثر ۱۰۰ است.',
+        ]);
+    }
+
+    private function validateChapter(Request $request): array
+    {
+        return $request->validate([
+            'title' => ['required', 'string', 'max:200'],
+            'sort' => ['nullable', 'integer', 'min:0', 'max:9999'],
+        ], [
+            'title.required' => 'عنوان فصل الزامی است.',
         ]);
     }
 

@@ -12,6 +12,7 @@ class TicketMessage extends Model
         'user_id',
         'is_staff',
         'body',
+        'attachment_path',
     ];
 
     public function ticket(): BelongsTo

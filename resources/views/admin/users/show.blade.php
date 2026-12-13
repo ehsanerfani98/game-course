@@ -18,14 +18,44 @@
                     @include('components.badge', ['color' => 'violet', 'slot' => 'مدیر'])
                 @endif
             </div>
-            <div class="space-y-3 text-sm">
-                <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">نام</span><span class="font-semibold">{{ $user->name ?: 'ثبت نشده' }}</span></div>
-                <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">موبایل</span><span class="font-semibold" dir="ltr">{{ pretty_mobile($user->mobile) }}</span></div>
-                <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">ایمیل</span><span class="font-semibold" dir="ltr">{{ $user->email ?: '—' }}</span></div>
+            <div class="mb-5 space-y-3 text-sm">
                 <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">عضویت</span><span class="font-semibold">{{ jdate($user->created_at) }}</span></div>
                 <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">آخرین ورود</span><span class="font-semibold">{{ $user->last_login_at ? jdatetime($user->last_login_at) : '—' }}</span></div>
                 <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">تیکت‌ها</span><a href="{{ route('admin.tickets.index') }}" class="font-semibold text-primary-500 hover:underline">{{ fa($user->tickets_count) }}</a></div>
             </div>
+
+            <form method="POST" action="{{ route('admin.users.update', $user) }}" class="space-y-3 border-t border-slate-100 pt-4 dark:border-white/5">
+                @csrf
+                @method('PUT')
+                <h4 class="text-xs font-bold text-slate-500 dark:text-slate-400">ویرایش اطلاعات کاربر</h4>
+                <div>
+                    <label class="label-base">نام</label>
+                    <input type="text" name="name" maxlength="100" class="input-base" value="{{ old('name', $user->name) }}">
+                </div>
+                <div>
+                    <label class="label-base">موبایل *</label>
+                    <input type="text" name="mobile" required dir="ltr" maxlength="15" class="input-base" value="{{ old('mobile', $user->mobile) }}">
+                    @error('mobile')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                    <p class="mt-1 text-xs text-slate-400">با تغییر موبایل، کاربر با شماره جدید وارد می‌شود.</p>
+                </div>
+                <div>
+                    <label class="label-base">ایمیل</label>
+                    <input type="email" name="email" dir="ltr" class="input-base" value="{{ old('email', $user->email) }}">
+                    @error('email')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="label-base">نقش *</label>
+                    <select name="role" class="input-base">
+                        @foreach(\App\Enums\UserRole::cases() as $role)
+                            <option value="{{ $role->value }}" {{ old('role', $user->role->value) === $role->value ? 'selected' : '' }}>{{ $role->value === 'admin' ? 'مدیر' : 'کاربر' }}</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-slate-400">دقت کنید: کاربر با نقش مدیر به همه بخش‌های پنل مدیریت دسترسی دارد.</p>
+                </div>
+                <div class="pt-1">
+                    <button type="submit" class="btn-primary w-full">ذخیره تغییرات</button>
+                </div>
+            </form>
         </div>
 
         <!-- صدور مجوز جدید -->

@@ -53,6 +53,16 @@ class Persian
         return self::digits(number_format((int) $amount)) . ' تومان';
     }
 
+    /** محاسبه قیمت نهایی بر اساس درصد تخفیف */
+    public static function finalPrice(int $price, int $percent): int
+    {
+        if ($percent <= 0 || $price <= 0) {
+            return max(0, $price);
+        }
+
+        return (int) round($price * (100 - min(100, $percent)) / 100);
+    }
+
     /** حجم فایل قابل خواندن */
     public static function humanSize(?int $bytes): string
     {

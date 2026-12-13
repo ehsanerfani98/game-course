@@ -35,6 +35,29 @@ if (! function_exists('money')) {
     }
 }
 
+if (! function_exists('final_price')) {
+    /** محاسبه قیمت نهایی بر اساس درصد تخفیف */
+    function final_price(int $price, int $percent): int
+    {
+        return Persian::finalPrice($price, $percent);
+    }
+}
+
+if (! function_exists('highlighted')) {
+    /**
+     * ایمن‌سازی متن و تبدیل بخش‌های داخل { } به باکس هایلایت برند
+     * مثال: «از صفر تا {ساخت بازی} واقعی»
+     */
+    function highlighted(?string $text, string $default = ''): string
+    {
+        $text = trim((string) $text) !== '' ? $text : $default;
+
+        $escaped = e($text);
+
+        return (string) preg_replace('/\{([^{}]+)\}/u', '<span class="highlight-box">$1</span>', $escaped);
+    }
+}
+
 if (! function_exists('human_size')) {
     /** حجم فایل قابل خواندن */
     function human_size(?int $bytes): string

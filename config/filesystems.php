@@ -40,11 +40,14 @@ return [
             'report' => false,
         ],
 
+        // دیسک عمومی: فایل‌ها مستقیماً در public/uploads ذخیره می‌شوند (بدون نیاز به Symbolic Link)
+        // تا روی هاست‌های اشتراکی که سیم‌لینک را پشتیبانی نمی‌کنند هم کار کند.
         'public' => [
             'driver' => 'local',
-            'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            'root' => public_path('uploads'),
+            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/uploads',
             'visibility' => 'public',
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
@@ -75,8 +78,8 @@ return [
     |
     */
 
-    'links' => [
-        public_path('storage') => storage_path('app/public'),
-    ],
+    // هاست‌های اشتراکی سیم‌لینک ندارند؛ نیازی به storage:link نیست و عمومی‌ها
+    // مستقیماً داخل public/uploads نگهداری می‌شوند.
+    'links' => [],
 
 ];

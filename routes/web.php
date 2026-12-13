@@ -4,10 +4,12 @@ use App\Http\Controllers\Admin\AccessRequestController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DownloadLogController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\OtpLoginController;
 use App\Http\Controllers\CoursePublicController;
 use App\Http\Controllers\DownloadController;
@@ -60,6 +62,16 @@ Route::get('/download/{file}', [DownloadController::class, 'show'])
 
 /*
 |--------------------------------------------------------------------------
+| تصاویر خصوصی (پیوست تیکت / رسید واریز)
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/attachments/tickets/{message}', [AttachmentController::class, 'ticketAttachment'])
+    ->middleware('auth')
+    ->name('tickets.attachment');
+
+/*
+|--------------------------------------------------------------------------
 | پنل کاربری
 |--------------------------------------------------------------------------
 */
@@ -94,6 +106,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     // کاربران
     Route::get('/users', [UserController::class, 'index'])->name('admin.users.index');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('admin.users.show');
+    Route::put('/users/{user}', [UserController::class, 'update'])->name('admin.users.update');
     Route::post('/users/{user}/permissions', [UserController::class, 'storePermission'])->name('admin.users.permissions.store');
 
     // دوره‌ها
@@ -104,14 +117,22 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::put('/courses/{course:slug}', [CourseController::class, 'update'])->name('admin.courses.update');
     Route::delete('/courses/{course:slug}', [CourseController::class, 'destroy'])->name('admin.courses.destroy');
 
+    // فصل‌های دوره (سرفصل‌ها)
+    Route::post('/courses/{course:slug}/chapters', [CourseController::class, 'storeChapter'])->name('admin.courses.chapters.store');
+    Route::put('/courses/{course:slug}/chapters', [CourseController::class, 'updateChapter'])->name('admin.courses.chapters.update');
+    Route::delete('/courses/{course:slug}/chapters', [CourseController::class, 'destroyChapter'])->name('admin.courses.chapters.destroy');
+    Route::post('/courses/{course:slug}/chapters/reorder', [CourseController::class, 'reorderChapters'])->name('admin.courses.chapters.reorder');
+
     // فایل‌های دوره
     Route::get('/courses/{course:slug}/files', [CourseController::class, 'files'])->name('admin.courses.files');
     Route::post('/courses/{course:slug}/files', [CourseController::class, 'storeFile'])->name('admin.courses.files.store');
+    Route::post('/courses/{course:slug}/files/reorder', [CourseController::class, 'reorderFiles'])->name('admin.courses.files.reorder');
     Route::put('/courses/{course:slug}/files', [CourseController::class, 'updateFile'])->name('admin.courses.files.update');
     Route::delete('/courses/{course:slug}/files', [CourseController::class, 'destroyFile'])->name('admin.courses.files.destroy');
 
     // درخواست‌های دسترسی
     Route::get('/requests', [AccessRequestController::class, 'index'])->name('admin.requests.index');
+    Route::get('/requests/{accessRequest}/receipt', [AttachmentController::class, 'receipt'])->name('admin.requests.receipt');
     Route::post('/requests/{accessRequest}/approve', [AccessRequestController::class, 'approve'])->name('admin.requests.approve');
     Route::post('/requests/{accessRequest}/reject', [AccessRequestController::class, 'reject'])->name('admin.requests.reject');
 
@@ -128,6 +149,12 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/tickets/{ticket}', [AdminTicketController::class, 'show'])->name('admin.tickets.show');
     Route::post('/tickets/{ticket}/reply', [AdminTicketController::class, 'reply'])->name('admin.tickets.reply');
     Route::post('/tickets/{ticket}/status', [AdminTicketController::class, 'status'])->name('admin.tickets.status');
+
+    // رسانه (مدیریت فایل‌ها و تصاویر)
+    Route::get('/media', [MediaController::class, 'index'])->name('admin.media.index');
+    Route::post('/media', [MediaController::class, 'store'])->name('admin.media.store');
+    Route::post('/media/upload', [MediaController::class, 'upload'])->name('admin.media.upload');
+    Route::delete('/media', [MediaController::class, 'destroy'])->name('admin.media.destroy');
 
     // تنظیمات
     Route::get('/settings', [SettingsController::class, 'edit'])->name('admin.settings.edit');

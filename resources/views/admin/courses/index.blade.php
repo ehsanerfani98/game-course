@@ -44,7 +44,15 @@
                                         @include('components.badge', ['color' => 'slate', 'slot' => 'پیش‌نویس'])
                                     @endif
                                 </td>
-                                <td class="table-td text-xs">{{ money($course->price) }}</td>
+                                <td class="table-td text-xs">
+                                    @if($course->hasDiscount())
+                                        <span class="block text-slate-400 line-through">{{ money($course->price) }}</span>
+                                        <span class="font-bold text-primary-600 dark:text-primary-300">{{ money($course->finalPrice()) }}</span>
+                                        <span class="text-[10px] text-danger-600 dark:text-red-400">٪{{ fa($course->discount_percent) }} تخفیف</span>
+                                    @else
+                                        {{ money($course->price) }}
+                                    @endif
+                                </td>
                                 <td class="table-td text-sm">{{ fa($course->files_count) }}</td>
                                 <td class="table-td text-sm">{{ fa($course->permissions_count) }}</td>
                                 <td class="table-td">

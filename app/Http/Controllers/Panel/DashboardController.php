@@ -17,7 +17,8 @@ class DashboardController extends Controller
 
         $stats = [
             'active_courses' => $activePermissions->count(),
-            'remaining_downloads' => $activePermissions->sum(fn ($p) => $p->remainingDownloads() ?? 9999),
+            // سهمیه دانلود برای هر فایل جدا محاسبه می‌شود؛ اینجا مجموع دانلودهای انجام‌شده نمایش داده می‌شود
+            'total_downloads' => $activePermissions->sum('used_downloads'),
             'open_tickets' => $user->tickets()->where('status', '!=', 'closed')->count(),
             'pending_requests' => $user->accessRequests()->where('status', 'pending')->count(),
         ];

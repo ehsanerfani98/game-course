@@ -32,6 +32,7 @@
                             <th class="table-th">کاربر</th>
                             <th class="table-th">دوره</th>
                             <th class="table-th">پیگیری واریز</th>
+                            <th class="table-th">رسید</th>
                             <th class="table-th">توضیح کاربر</th>
                             <th class="table-th">تاریخ</th>
                             <th class="table-th">وضعیت</th>
@@ -47,6 +48,15 @@
                                 </td>
                                 <td class="table-td text-sm">{{ $r->course->title }}</td>
                                 <td class="table-td text-xs" dir="ltr">{{ $r->tracking_code ?: '—' }}</td>
+                                <td class="table-td">
+                                    @if($r->receipt_path)
+                                        <a href="{{ route('admin.requests.receipt', $r) }}" target="_blank" rel="noopener" title="مشاهده تصویر رسید">
+                                            <img src="{{ route('admin.requests.receipt', $r) }}" alt="رسید واریز" class="h-14 w-20 rounded-lg border border-slate-200 object-cover transition hover:opacity-80 dark:border-white/10">
+                                        </a>
+                                    @else
+                                        <span class="text-xs text-slate-400">—</span>
+                                    @endif
+                                </td>
                                 <td class="table-td max-w-48 text-xs text-slate-500 dark:text-slate-400">{{ $r->user_note ?: '—' }}</td>
                                 <td class="table-td text-xs">{{ jdate($r->created_at) }}</td>
                                 <td class="table-td">
@@ -99,6 +109,12 @@
                         کاربر <span class="font-bold">{{ $r->user->displayName() }}</span> برای دوره <span class="font-bold">{{ $r->course->title }}</span>
                         @if($r->tracking_code) — پیگیری واریز: <span dir="ltr" class="font-bold">{{ fa($r->tracking_code) }}</span>@endif
                     </div>
+                    @if($r->receipt_path)
+                        <a href="{{ route('admin.requests.receipt', $r) }}" target="_blank" rel="noopener" class="mb-3 block">
+                            <img src="{{ route('admin.requests.receipt', $r) }}" alt="رسید واریز" class="max-h-56 rounded-xl border border-slate-200 object-contain dark:border-white/10">
+                        </a>
+                        <p class="mb-3 text-center text-[11px] text-slate-400">برای بزرگ‌نمایی روی رسید کلیک کنید</p>
+                    @endif
                     <form method="POST" action="{{ route('admin.requests.approve', $r) }}">
                         @csrf
                         <div class="grid grid-cols-2 gap-3">
