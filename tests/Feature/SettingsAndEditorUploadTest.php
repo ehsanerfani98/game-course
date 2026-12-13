@@ -153,4 +153,44 @@ class SettingsAndEditorUploadTest extends FeatureTestCase
             'files' => [UploadedFile::fake()->image('x.png')],
         ])->assertStatus(401);
     }
+
+    /** مدیا پیکر ادیتور: فهرست JSON فقط تصاویر با جستجو و صفحه‌بندی */
+    public function test_media_picker_list_returns_images_json(): void
+    {
+        $this->actingAs($this->admin);
+
+        UploadedFile::fake()->image('q.png')->storeAs('media', 'q.png', 'public');
+        Media::create([
+            'uploaded_by' => $this->admin->id,
+            'path' => 'media/q.png',
+            'original_name' => 'q.png',
+            'mime' => 'image/png',
+            'size_bytes' => 100,
+        ]);
+
+        UploadedFile::fake()->create('doc.pdf', 10)->storeAs('media', 'doc.pdf', 'public');
+        Media::create([
+            'uploaded_by' => $this->admin->id,
+            'path' => 'media/doc.pdf',
+            'original_name' => 'doc.pdf',
+            'mime' => 'application/pdf',
+            'size_bytes' => 100,
+        ]);
+
+        $this->getJson(route('admin.media.list'))
+            ->assertOk()
+            ->assertJsonStructure(['data' => [['id', 'url', 'name']], 'current_page', 'last_page', 'total'])
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('total', 1);
+
+        $this->getJson(route('admin.media.list', ['q' => 'q.png']))
+            ->assertOk()
+            ->assertJsonCount(1, 'data');
+    }
+
+    /** مدیا پیکر هم نیاز به احراز هویت ادمین دارد */
+    public function test_media_picker_list_requires_authentication(): void
+    {
+        $this->getJson(route('admin.media.list'))->assertStatus(401);
+    }
 }

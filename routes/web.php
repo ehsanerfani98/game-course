@@ -154,6 +154,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/media', [MediaController::class, 'index'])->name('admin.media.index');
     Route::post('/media', [MediaController::class, 'store'])->name('admin.media.store');
     Route::post('/media/upload', [MediaController::class, 'upload'])->name('admin.media.upload');
+    Route::get('/media/list', [MediaController::class, 'list'])->name('admin.media.list');
     Route::delete('/media', [MediaController::class, 'destroy'])->name('admin.media.destroy');
 
     // تنظیمات

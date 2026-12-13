@@ -58,6 +58,33 @@ class MediaController extends Controller
         ]);
     }
 
+    /** فهرست رسانه‌ها برای مدیا پیکر ادیتور (شبیه وردپرس) */
+    public function list(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q'));
+        $page = max(1, (int) $request->query('page', 1));
+        $perPage = 24;
+
+        $media = Media::query()
+            ->where('mime', 'like', 'image/%')
+            ->when($q !== '', fn ($query) => $query->where('original_name', 'like', "%{$q}%"))
+            ->latest()
+            ->paginate($perPage, ['*'], 'page', $page);
+
+        return response()->json([
+            'data' => $media->getCollection()->map(fn (Media $item) => [
+                'id' => $item->id,
+                'url' => asset('uploads/'.$item->path),
+                'name' => $item->original_name,
+                'width' => $item->width,
+                'height' => $item->height,
+            ])->all(),
+            'current_page' => $media->currentPage(),
+            'last_page' => $media->lastPage(),
+            'total' => $media->total(),
+        ]);
+    }
+
     public function destroy(Request $request): RedirectResponse
     {
         $data = $request->validate(['media_id' => ['required', 'exists:media,id']]);

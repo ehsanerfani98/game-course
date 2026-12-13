@@ -78,8 +78,8 @@
 
             <div class="md:col-span-2">
                 <label class="label-base">توضیحات کامل</label>
-                <textarea name="description" rows="10" data-editor data-editor-upload="{{ route('admin.media.upload') }}" class="input-base" placeholder="شرح دوره، سرفصل‌ها، پیش‌نیازها...">{{ old('description', $course->description ?? '') }}</textarea>
-                <p class="mt-1 text-xs text-slate-400">ادیتور متن فعال است؛ می‌توانید متن را فرمت کنید و تصویر از داخل خود ادیتور بارگذاری کنید (آپلودها در بخش رسانه ثبت می‌شوند).</p>
+                <textarea name="description" rows="10" data-editor data-editor-upload="{{ route('admin.media.upload') }}" data-editor-media="{{ route('admin.media.list') }}" class="input-base" placeholder="شرح دوره، سرفصل‌ها، پیش‌نیازها...">{{ old('description', $course->description ?? '') }}</textarea>
+                <p class="mt-1 text-xs text-slate-400">ادیتور متن فعال است؛ تصویر را می‌توانید از رسانه‌ها انتخاب کنید یا مستقیم آپلود کنید (آپلودها در بخش رسانه ثبت می‌شوند).</p>
                 @error('description')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
             </div>
         </div>
