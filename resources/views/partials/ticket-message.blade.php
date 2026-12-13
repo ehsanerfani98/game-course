@@ -20,7 +20,7 @@
             @if($message->attachment_path)
                 <a href="{{ route('tickets.attachment', $message) }}" target="_blank" rel="noopener">
                     <img src="{{ route('tickets.attachment', $message) }}" alt="پیوست تیکت"
-                         class="mt-3 max-h-72 w-auto max-w-full cursor-zoom-in rounded-xl border border-white/20 object-cover">
+                         class="mt-3 max-h-72 w-auto max-w-full cursor-zoom-in rounded-xl border border-white/20 object-fill">
                 </a>
             @endif
         </div>

@@ -87,7 +87,7 @@
                             <label class="label-base">تصویر کنار هدر</label>
                             @if($settings->home_hero_image)
                                 <div class="mb-2 flex items-center gap-3">
-                                    <img src="{{ asset('uploads/'.$settings->home_hero_image) }}" alt="تصویر فعلی" class="h-20 w-32 rounded-lg border border-slate-200 object-cover dark:border-white/10">
+                                    <img src="{{ asset('uploads/'.$settings->home_hero_image) }}" alt="تصویر فعلی" class="h-20 w-32 rounded-lg border border-slate-200 object-fill dark:border-white/10">
                                     <label class="flex items-center gap-2 text-xs text-rose-500">
                                         <input type="checkbox" name="remove_home_hero_image" value="1" class="h-4 w-4 rounded border-slate-300 text-danger-500 focus:ring-danger-400">
                                         حذف تصویر

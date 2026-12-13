@@ -17,7 +17,7 @@
         @if($courses->isEmpty())
             @include('components.empty-state', ['title' => 'دوره‌ای یافت نشد', 'description' => 'به‌زودی دوره‌های جدید اضافه می‌شوند.'])
         @else
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($courses as $course)
                     @include('components.course-card', ['course' => $course, 'filesCount' => $course->files_count])
                 @endforeach

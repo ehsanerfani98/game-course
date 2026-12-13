@@ -45,7 +45,7 @@
                     <div class="group relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-white/5">
                         <div class="flex h-28 items-center justify-center overflow-hidden">
                             @if($item->isImage())
-                                <img src="{{ $url }}" alt="{{ $item->original_name }}" class="h-full w-full object-cover" loading="lazy">
+                                <img src="{{ $url }}" alt="{{ $item->original_name }}" class="h-full w-full object-fill" loading="lazy">
                             @else
                                 <div class="text-center text-slate-400">
                                     <svg class="mx-auto h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2Zm-2-16v4h4"/></svg>

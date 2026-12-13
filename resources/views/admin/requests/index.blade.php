@@ -51,7 +51,7 @@
                                 <td class="table-td">
                                     @if($r->receipt_path)
                                         <a href="{{ route('admin.requests.receipt', $r) }}" target="_blank" rel="noopener" title="مشاهده تصویر رسید">
-                                            <img src="{{ route('admin.requests.receipt', $r) }}" alt="رسید واریز" class="h-14 w-20 rounded-lg border border-slate-200 object-cover transition hover:opacity-80 dark:border-white/10">
+                                            <img src="{{ route('admin.requests.receipt', $r) }}" alt="رسید واریز" class="h-14 w-20 rounded-lg border border-slate-200 object-fill transition hover:opacity-80 dark:border-white/10">
                                         </a>
                                     @else
                                         <span class="text-xs text-slate-400">—</span>

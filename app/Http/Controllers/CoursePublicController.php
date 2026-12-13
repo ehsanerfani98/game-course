@@ -13,7 +13,7 @@ class CoursePublicController extends Controller
             ->withCount('files')
             ->orderBy('sort')
             ->orderByDesc('created_at')
-            ->paginate(9)
+            ->paginate(8)
             ->withQueryString();
 
         return view('courses.index', compact('courses'));

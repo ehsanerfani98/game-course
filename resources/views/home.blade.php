@@ -55,7 +55,7 @@
                     <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-bl from-primary-500/20 via-transparent to-accent-500/20 blur-xl"></div>
                     <div class="relative overflow-hidden p-2">
                         @if($settings->home_hero_image)
-                            <img src="{{ asset('uploads/'.$settings->home_hero_image) }}" alt="{{ $settings->site_name }}" class="aspect-[4/3] w-full rounded-2xl object-cover">
+                            <img src="{{ asset('uploads/'.$settings->home_hero_image) }}" alt="{{ $settings->site_name }}" class="aspect-[4/3] w-full rounded-2xl object-fill">
                         @else
                             <div class="grid-bg relative flex aspect-[4/3] w-full items-center justify-center rounded-2xl bg-gradient-to-bl from-primary-600 via-primary-500 to-accent-500">
                                 <svg class="h-24 w-24 text-white/90 animate-float" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.2 5.6 16.8a1 1 0 0 0 .8 1.6h11.2a1 1 0 0 0 .8-1.6l-1.9-2.6M7.5 14.2a1 1 0 0 0 .9.6h7.2a1 1 0 0 0 .9-.6M7.5 14.2l2-3.2m7 3.2-2-3.2m-5 3.2h10M12 3.4 9.5 11h5L12 3.4Z"/></svg>
@@ -104,7 +104,7 @@
         @if($courses->isEmpty())
             @include('components.empty-state', ['title' => 'هنوز دوره‌ای منتشر نشده', 'description' => 'به‌زودی دوره‌های جدید اضافه می‌شوند.'])
         @else
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($courses as $course)
                     @include('components.course-card', ['course' => $course, 'filesCount' => $course->files_count])
                 @endforeach

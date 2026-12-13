@@ -17,7 +17,7 @@
                 <div class="card overflow-hidden">
                     <div class="relative h-28 {{ $p->course->cover_path ? '' : 'grid-bg' }}">
                         @if($p->course->cover_path)
-                            <img src="{{ asset('uploads/'.$p->course->cover_path) }}" class="h-full w-full object-cover" alt="">
+                            <img src="{{ asset('uploads/'.$p->course->cover_path) }}" class="h-full w-full object-fill" alt="">
                         @else
                             <div class="absolute inset-0 bg-gradient-to-bl from-primary-600 via-primary-500 to-accent-500 opacity-90"></div>
                         @endif

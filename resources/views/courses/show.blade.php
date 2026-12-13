@@ -30,7 +30,7 @@
 
                 @if($course->cover_path)
                     <div class="w-full max-w-xs lg:w-72">
-                        <img src="{{ asset('uploads/'.$course->cover_path) }}" alt="{{ $course->title }}" class="w-full rounded-2xl border border-slate-200 object-cover shadow-lg dark:border-white/10">
+                        <img src="{{ asset('uploads/'.$course->cover_path) }}" alt="{{ $course->title }}" class="w-full rounded-2xl border border-slate-200 object-fill shadow-lg dark:border-white/10">
                     </div>
                 @endif
             </div>
@@ -52,7 +52,7 @@
                 </div>
 
                 <div class="card p-6">
-                    <h2 class="mb-4 text-lg font-bold">فایل‌های دوره</h2>
+                    <h2 class="mb-4 text-lg font-bold">جلسـات</h2>
                     @if($course->files->isEmpty())
                         <p class="text-sm text-slate-400">فایلی برای این دوره ثبت نشده است.</p>
                     @else
@@ -63,7 +63,7 @@
                             @foreach($chapters as $chapter)
                                 @php($chapterFiles = $courseFiles->where('chapter_id', $chapter->id))
                                 @if($chapterFiles->isNotEmpty())
-                                    <h3 class="mb-2 mt-4 flex items-center gap-2 text-sm font-bold first:mt-0">
+                                    <h3 class="mb-2 mt-4 flex items-center gap-2 text-md font-bold first:mt-0 text-primary-600 dark:text-primary-300">
                                         <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-primary-500/10 text-[11px] font-bold text-primary-600 dark:text-primary-300">{{ $loop->iteration }}</span>
                                         {{ $chapter->title }}
                                     </h3>

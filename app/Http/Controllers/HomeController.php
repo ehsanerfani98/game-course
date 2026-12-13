@@ -14,7 +14,7 @@ class HomeController extends Controller
             ->withCount('files')
             ->orderBy('sort')
             ->orderByDesc('created_at')
-            ->limit(3)
+            ->limit(4)
             ->get();
 
         $stats = [

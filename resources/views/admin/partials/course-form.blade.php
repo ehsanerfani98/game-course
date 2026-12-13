@@ -63,7 +63,7 @@
                 <label class="label-base">کاور دوره</label>
                 @if(isset($course) && $course->exists && $course->cover_path)
                     <div class="mb-2 flex items-center gap-3">
-                        <img data-cover-img src="{{ asset('uploads/'.$course->cover_path) }}" alt="کاور فعلی" class="h-16 w-28 rounded-lg border border-slate-200 object-cover dark:border-white/10">
+                        <img data-cover-img src="{{ asset('uploads/'.$course->cover_path) }}" alt="کاور فعلی" class="h-16 w-28 rounded-lg border border-slate-200 object-fill dark:border-white/10">
                         <span class="text-xs text-slate-400">برای تغییر، فایل جدید انتخاب کنید</span>
                     </div>
                 @endif
