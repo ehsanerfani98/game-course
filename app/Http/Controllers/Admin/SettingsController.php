@@ -72,6 +72,11 @@ class SettingsController extends Controller
             'home_hero_image.max' => 'حجم تصویر هیرو حداکثر ۴ مگابایت است.',
         ]);
 
+        // فیلدهای خالی بعد از ConvertEmptyStringsToNull به null تبدیل می‌شوند؛ چون
+        // پراپرتی‌های تنظیمات از نوع string غیرقابل‌نال هستند، قبل از fill به '' تبدیل می‌کنیم
+        // تا خطای «Cannot assign null to property ... of type string» رخ ندهد.
+        $data = array_map(static fn ($value) => $value === null ? '' : $value, $data);
+
         // حذف تصویر هیرو در صورت درخواست مدیر
         if ($request->boolean('remove_home_hero_image') && $settings->home_hero_image) {
             Storage::disk('public')->delete($settings->home_hero_image);
@@ -89,8 +94,35 @@ class SettingsController extends Controller
 
         unset($data['home_hero_image'], $data['remove_home_hero_image']);
 
+        $this->ensureSettingsRowsExist($settings);
+
         $settings->fill($data)->save();
 
         return back()->with('status', 'تنظیمات با موفقیت ذخیره شد.');
+    }
+
+    /**
+     * اسپتی ستینگ‌ها اجازه ذخیره نمی‌دهد اگر سطری در جدول settings برای یک پراپرتی
+     * وجود نداشته باشد (مثلاً نصب تازه یا پراپرتی جدید اضافه‌شده به کلاس). اینجا
+     * سطرهای جاافتاده با مقدار پیش‌فرض کلاس ساخته می‌شوند تا ذخیره همیشه کار کند.
+     */
+    private function ensureSettingsRowsExist(SiteSettings $settings): void
+    {
+        $repository = $settings->getRepository();
+        $group = SiteSettings::group();
+
+        $created = false;
+
+        foreach ($settings->settingsConfig()->getReflectedProperties() as $name => $reflection) {
+            if (! $repository->checkIfPropertyExists($group, $name)) {
+                $repository->createProperty($group, $name, $reflection->getDefaultValue());
+                $created = true;
+            }
+        }
+
+        if ($created) {
+            // بارگذاری مجدد تا همه پراپرتی‌ها از دیتابیس خوانده شوند
+            $settings->refresh();
+        }
     }
 }

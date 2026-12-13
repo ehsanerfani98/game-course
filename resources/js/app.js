@@ -238,23 +238,26 @@ $('[data-editor]').each(function () {
         uploader: {
             url: $textarea.data('editor-upload') || '',
             format: 'json',
-            filesVariable: 'file',
+            // در Jodit نسخه ۴ کلید فایل‌ها با تابع filesVariableName تعیین می‌شود
+            // (files[0]، files[1] و...) و بک‌اند هم همین کلیدها را می‌پذیرد.
+            filesVariableName: (i) => 'files[' + i + ']',
             headers: { 'X-CSRF-TOKEN': CSRF },
             isSuccess: function (resp) {
-                return resp && resp.url;
+                return resp && (resp.url || (resp.files && resp.files.length));
             },
             getMessage: function (resp) {
                 return resp && resp.message ? resp.message : 'خطا در آپلود تصویر';
             },
             process: function (resp) {
-                return { files: resp && resp.url ? [resp.url] : [], message: resp ? resp.message : '' };
+                const files = resp && resp.files && resp.files.length ? resp.files : (resp && resp.url ? [resp.url] : []);
+                return { files: files, message: resp ? resp.message : '' };
             },
-            error: function () {
-                showToast('error', 'آپلود تصویر ناموفق بود');
+            error: function (e) {
+                showToast('error', (e && e.message) || 'آپلود تصویر ناموفق بود');
             },
             defaultHandlerSuccess: function (data) {
                 if (data && data.files && data.files.length) {
-                    this.selection.insertImage(data.files[0]);
+                    data.files.forEach((url) => this.selection.insertImage(url));
                 }
             },
         },

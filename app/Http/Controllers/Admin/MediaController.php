@@ -7,8 +7,10 @@ use App\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -47,14 +49,11 @@ class MediaController extends Controller
     {
         $saved = $this->handleUploads($request, imagesOnly: true);
 
-        $first = $saved->first();
-
-        if (! $first) {
-            throw ValidationException::withMessages(['file' => 'فایلی برای آپلود انتخاب نشده است.']);
-        }
+        $urls = $saved->map(fn (Media $media) => asset('uploads/'.$media->path))->values()->all();
 
         return response()->json([
-            'url' => asset('uploads/'.$first->path),
+            'url' => $urls[0] ?? null,
+            'files' => $urls,
             'message' => 'تصویر با موفقیت آپلود شد.',
         ]);
     }
@@ -75,33 +74,62 @@ class MediaController extends Controller
 
     /**
      * اعتبارسنجی و ذخیره فایل‌های آپلودشده + ثبت در جدول رسانه
+     *
+     * کلیدهای پذیرفته‌شده:
+     *  - files  : ادیتور Jodit فایل‌ها را با کلید files[0]، files[1] و... می‌فرستد
+     *  - file   : فرم بخش رسانه (file[]) و آپلودهای تکی
+     *  - upload : کلید رایج در برخی ادیتورها
      */
     private function handleUploads(Request $request, bool $imagesOnly = false): Collection
     {
         $rules = $imagesOnly
-            ? ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:10240']
-            : ['nullable', 'file', 'max:10240'];
+            ? ['file', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:10240']
+            : ['file', 'max:10240'];
 
         $messages = [
-            'file.image' => 'فایل انتخاب‌شده تصویر نیست.',
-            'file.mimes' => 'فرمت تصویر باید JPG، PNG، GIF یا WebP باشد.',
-            'file.max' => 'حجم هر فایل حداکثر ۱۰ مگابایت است.',
+            'files.*.image' => 'فایل انتخاب‌شده تصویر نیست.',
+            'files.*.mimes' => 'فرمت تصویر باید JPG، PNG، GIF یا WebP باشد.',
+            'files.*.max' => 'حجم هر فایل حداکثر ۱۰ مگابایت است.',
         ];
 
-        // هم آپلود تکی (ادیتور) و هم گروهی (رسانه) پشتیبانی می‌شود
-        $isMulti = is_array($request->file('file'));
+        // همه شکل‌های ممکن را به آرایه UploadedFile تبدیل می‌کنیم
+        // (تک‌فایل، آرایه file[] و آرایه files[0]، files[1] ادیتور)
+        $incoming = [];
 
-        $request->validate(
-            $isMulti ? ['file.*' => $rules] : ['file' => $rules],
-            $messages
-        );
+        foreach (['files', 'file', 'upload'] as $key) {
+            $value = $request->file($key);
 
-        $files = $isMulti ? $request->file('file') : [$request->file('file')];
-        $files = array_filter($files, fn ($f) => $f instanceof \Illuminate\Http\UploadedFile);
+            if ($value instanceof UploadedFile) {
+                $incoming[] = $value;
+            } elseif (is_array($value)) {
+                foreach ($value as $item) {
+                    if ($item instanceof UploadedFile) {
+                        $incoming[] = $item;
+                    }
+                }
+            }
+        }
 
-        if ($files === []) {
+        $instances = array_values($incoming);
+
+        if ($instances === []) {
             throw ValidationException::withMessages(['file' => 'فایلی برای آپلود انتخاب نشده است.']);
         }
+
+        // فایل‌هایی که PHP آن‌ها را قبول نکرده (مثلاً بزرگ‌تر از حد مجاز سرور)
+        $valid = array_values(array_filter($instances, fn (UploadedFile $f) => $f->isValid()));
+
+        if ($valid === []) {
+            throw ValidationException::withMessages(['file' => 'آپلود فایل ناموفق بود؛ حجم فایل بیش از حد مجاز سرور است.']);
+        }
+
+        Validator::make(
+            ['files' => $valid],
+            ['files' => ['required', 'array'], 'files.*' => $rules],
+            $messages
+        )->validate();
+
+        $files = $valid;
 
         $saved = collect();
 
