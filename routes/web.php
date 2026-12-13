@@ -1,0 +1,138 @@
+<?php
+
+use App\Http\Controllers\Admin\AccessRequestController;
+use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DownloadLogController;
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\TicketController as AdminTicketController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Auth\OtpLoginController;
+use App\Http\Controllers\CoursePublicController;
+use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Panel\DashboardController as PanelDashboardController;
+use App\Http\Controllers\Panel\MyCourseController;
+use App\Http\Controllers\Panel\ProfileController;
+use App\Http\Controllers\Panel\TicketController as PanelTicketController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| صفحات عمومی
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/about', [\App\Http\Controllers\AboutController::class, 'index'])->name('about');
+Route::get('/courses', [CoursePublicController::class, 'index'])->name('courses.index');
+Route::get('/courses/{course:slug}', [CoursePublicController::class, 'show'])->name('courses.show');
+
+/*
+|--------------------------------------------------------------------------
+| احراز هویت با OTP پیامکی
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('throttle:otp-request')->group(function () {
+    Route::post('/auth/otp/request', [OtpLoginController::class, 'requestOtp'])->name('auth.otp.request');
+    Route::post('/auth/otp/resend', [OtpLoginController::class, 'resend'])->name('auth.otp.resend');
+});
+
+Route::middleware('throttle:otp-verify')->group(function () {
+    Route::post('/auth/otp/verify', [OtpLoginController::class, 'verify'])->name('auth.otp.verify');
+});
+
+Route::get('/auth/login', [OtpLoginController::class, 'showLogin'])->name('auth.login');
+Route::get('/auth/otp', [OtpLoginController::class, 'showOtp'])->name('auth.otp.show');
+Route::post('/auth/logout', [OtpLoginController::class, 'logout'])->name('auth.logout');
+
+/*
+|--------------------------------------------------------------------------
+| دانلود با لینک امضاشده
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/download/{file}', [DownloadController::class, 'show'])
+    ->middleware(['auth', 'signed'])
+    ->name('download.file');
+
+/*
+|--------------------------------------------------------------------------
+| پنل کاربری
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware('auth')->prefix('panel')->group(function () {
+    Route::get('/', [PanelDashboardController::class, 'index'])->name('panel.dashboard');
+
+    Route::get('/courses', [MyCourseController::class, 'index'])->name('panel.courses.index');
+    Route::get('/courses/{course:slug}', [MyCourseController::class, 'show'])->name('panel.courses.show');
+    Route::post('/courses/{course:slug}/request', [MyCourseController::class, 'requestAccess'])->name('panel.courses.request');
+    Route::post('/files/{file}/link', [MyCourseController::class, 'fileLink'])->name('panel.files.link');
+
+    Route::get('/tickets', [PanelTicketController::class, 'index'])->name('panel.tickets.index');
+    Route::post('/tickets', [PanelTicketController::class, 'store'])->name('panel.tickets.store');
+    Route::get('/tickets/{ticket}', [PanelTicketController::class, 'show'])->name('panel.tickets.show');
+    Route::post('/tickets/{ticket}/reply', [PanelTicketController::class, 'reply'])->name('panel.tickets.reply');
+    Route::post('/tickets/{ticket}/close', [PanelTicketController::class, 'close'])->name('panel.tickets.close');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('panel.profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('panel.profile.update');
+});
+
+/*
+|--------------------------------------------------------------------------
+| پنل مدیریت
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+
+    // کاربران
+    Route::get('/users', [UserController::class, 'index'])->name('admin.users.index');
+    Route::get('/users/{user}', [UserController::class, 'show'])->name('admin.users.show');
+    Route::post('/users/{user}/permissions', [UserController::class, 'storePermission'])->name('admin.users.permissions.store');
+
+    // دوره‌ها
+    Route::get('/courses', [CourseController::class, 'index'])->name('admin.courses.index');
+    Route::get('/courses/create', [CourseController::class, 'create'])->name('admin.courses.create');
+    Route::post('/courses', [CourseController::class, 'store'])->name('admin.courses.store');
+    Route::get('/courses/{course:slug}/edit', [CourseController::class, 'edit'])->name('admin.courses.edit');
+    Route::put('/courses/{course:slug}', [CourseController::class, 'update'])->name('admin.courses.update');
+    Route::delete('/courses/{course:slug}', [CourseController::class, 'destroy'])->name('admin.courses.destroy');
+
+    // فایل‌های دوره
+    Route::get('/courses/{course:slug}/files', [CourseController::class, 'files'])->name('admin.courses.files');
+    Route::post('/courses/{course:slug}/files', [CourseController::class, 'storeFile'])->name('admin.courses.files.store');
+    Route::put('/courses/{course:slug}/files', [CourseController::class, 'updateFile'])->name('admin.courses.files.update');
+    Route::delete('/courses/{course:slug}/files', [CourseController::class, 'destroyFile'])->name('admin.courses.files.destroy');
+
+    // درخواست‌های دسترسی
+    Route::get('/requests', [AccessRequestController::class, 'index'])->name('admin.requests.index');
+    Route::post('/requests/{accessRequest}/approve', [AccessRequestController::class, 'approve'])->name('admin.requests.approve');
+    Route::post('/requests/{accessRequest}/reject', [AccessRequestController::class, 'reject'])->name('admin.requests.reject');
+
+    // مجوزهای دانلود
+    Route::get('/permissions', [PermissionController::class, 'index'])->name('admin.permissions.index');
+    Route::post('/permissions', [PermissionController::class, 'store'])->name('admin.permissions.store');
+    Route::post('/permissions/{permission}/extend', [PermissionController::class, 'extend'])->name('admin.permissions.extend');
+    Route::post('/permissions/{permission}/reset', [PermissionController::class, 'reset'])->name('admin.permissions.reset');
+    Route::post('/permissions/{permission}/revoke', [PermissionController::class, 'revoke'])->name('admin.permissions.revoke');
+    Route::post('/permissions/{permission}/activate', [PermissionController::class, 'activate'])->name('admin.permissions.activate');
+
+    // تیکت‌ها
+    Route::get('/tickets', [AdminTicketController::class, 'index'])->name('admin.tickets.index');
+    Route::get('/tickets/{ticket}', [AdminTicketController::class, 'show'])->name('admin.tickets.show');
+    Route::post('/tickets/{ticket}/reply', [AdminTicketController::class, 'reply'])->name('admin.tickets.reply');
+    Route::post('/tickets/{ticket}/status', [AdminTicketController::class, 'status'])->name('admin.tickets.status');
+
+    // تنظیمات
+    Route::get('/settings', [SettingsController::class, 'edit'])->name('admin.settings.edit');
+    Route::put('/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
+
+    // لاگ دانلودها
+    Route::get('/downloads', [DownloadLogController::class, 'index'])->name('admin.downloads.index');
+});
