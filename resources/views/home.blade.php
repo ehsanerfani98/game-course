@@ -8,7 +8,7 @@
         <div class="pointer-events-none absolute -top-24 left-1/4 h-64 w-64 rounded-full bg-primary-500/10 blur-3xl"></div>
         <div class="pointer-events-none absolute top-32 -right-16 h-64 w-64 rounded-full bg-accent-500/10 blur-3xl"></div>
 
-        <div class="relative mx-auto max-w-6xl px-4 pb-14 pt-14 md:pt-20">
+        <div class="relative mx-auto max-w-7xl px-4 pb-14 pt-14 md:pt-20">
             <div class="grid items-center gap-10 lg:grid-cols-2">
                 <div>
                     <h1 class="text-4xl font-extrabold leading-[1.4] text-slate-800 md:text-5xl md:leading-[1.35] dark:text-slate-100">
@@ -53,7 +53,7 @@
                 <!-- تصویر کنار هدر (از تنظیمات پنل مدیریت) -->
                 <div class="relative mx-auto hidden w-full max-w-md lg:block">
                     <div class="absolute -inset-4 rounded-[2rem] bg-gradient-to-bl from-primary-500/20 via-transparent to-accent-500/20 blur-xl"></div>
-                    <div class="card relative overflow-hidden p-2">
+                    <div class="relative overflow-hidden p-2">
                         @if($settings->home_hero_image)
                             <img src="{{ asset('uploads/'.$settings->home_hero_image) }}" alt="{{ $settings->site_name }}" class="aspect-[4/3] w-full rounded-2xl object-cover">
                         @else
@@ -68,7 +68,7 @@
     </section>
 
     <!-- ویژگی‌ها -->
-    <section class="mx-auto max-w-6xl px-4 py-10">
+    <section class="mx-auto max-w-7xl px-4 py-10">
         <div class="mb-8 text-center">
             <h2 class="text-2xl font-bold md:text-3xl">{!! highlighted($settings->home_features_title, 'چرا {'.$settings->site_name.'}؟') !!}</h2>
         </div>
@@ -92,7 +92,7 @@
     </section>
 
     <!-- آخرین دوره‌ها -->
-    <section class="mx-auto max-w-6xl px-4 py-10">
+    <section class="mx-auto max-w-7xl px-4 py-10">
         <div class="mb-8 flex items-end justify-between">
             <div>
                 <h2 class="text-2xl font-bold md:text-3xl">آخرین <span class="text-primary-500">دوره‌ها</span></h2>
@@ -113,7 +113,7 @@
     </section>
 
     <!-- مراحل -->
-    <section class="mx-auto max-w-6xl px-4 py-10">
+    <section class="mx-auto max-w-7xl px-4 py-10">
         <div class="mb-8 text-center">
             <h2 class="text-2xl font-bold md:text-3xl">{!! highlighted($settings->home_steps_title, 'فرایند {دریافت دوره}') !!}</h2>
             <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">{{ $settings->home_steps_subtitle ?: 'در چهار مرحله ساده به دوره دسترسی پیدا کنید' }}</p>
@@ -131,7 +131,7 @@
     </section>
 
     <!-- CTA -->
-    <section class="mx-auto max-w-6xl px-4 py-12">
+    <section class="mx-auto max-w-7xl px-4 py-12">
         <div class="relative overflow-hidden rounded-3xl bg-primary-600 p-10 text-center text-white neon-glow md:p-14">
             <div class="grid-bg absolute inset-0 opacity-30"></div>
             <h2 class="relative text-2xl font-bold md:text-3xl">{{ $settings->home_cta_title ?: 'آماده‌اید اولین بازی خود را بسازید؟' }}</h2>

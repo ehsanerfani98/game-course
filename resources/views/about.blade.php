@@ -6,7 +6,7 @@
     <section class="relative overflow-hidden border-b border-slate-200/70 dark:border-white/5">
         <div class="grid-bg absolute inset-0"></div>
         <div class="absolute -top-16 left-1/3 h-56 w-56 rounded-full bg-accent-500/20 blur-3xl"></div>
-        <div class="relative mx-auto max-w-6xl px-4 py-14 text-center">
+        <div class="relative mx-auto max-w-7xl px-4 py-14 text-center">
             <h1 class="text-3xl font-bold md:text-4xl">{!! highlighted($settings->about_title, 'درباره {'.$settings->site_name.'}') !!}</h1>
             <p class="mx-auto mt-3 max-w-xl text-sm leading-7 text-slate-500 dark:text-slate-400">{{ $settings->site_tagline }}</p>
         </div>

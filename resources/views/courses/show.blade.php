@@ -7,7 +7,7 @@
         <div class="grid-bg absolute inset-0"></div>
         <div class="absolute -top-16 right-1/3 h-56 w-56 rounded-full bg-primary-500/20 blur-3xl"></div>
 
-        <div class="relative mx-auto max-w-6xl px-4 py-12">
+        <div class="relative mx-auto max-w-7xl px-4 py-12">
             <div class="mb-6 flex items-center gap-2 text-xs text-slate-400">
                 <a href="{{ route('home') }}" class="transition hover:text-primary-500">خانه</a>
                 <span>/</span>
@@ -37,7 +37,7 @@
         </div>
     </section>
 
-    <section class="mx-auto max-w-6xl px-4 py-10">
+    <section class="mx-auto max-w-7xl px-4 py-10">
         <div class="grid gap-8 lg:grid-cols-3">
             <!-- توضیحات و فایل‌ها -->
             <div class="min-w-0 space-y-6 lg:col-span-2">

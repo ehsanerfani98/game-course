@@ -28,7 +28,7 @@
 
     <!-- هدر -->
     <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-night/80">
-        <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
+        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2">
                 <svg class="h-9 w-9 text-primary-500" viewBox="0 0 48 48" fill="currentColor"><path d="M24 6 2 16l22 10 22-10L24 6Z"/><path d="M11 21.5v9.3c0 1.6.9 3 2.3 3.9 3 1.9 6.9 3.3 10.7 3.3s7.7-1.4 10.7-3.3c1.4-.9 2.3-2.3 2.3-3.9v-9.3L24 28.5 11 21.5Z" opacity=".85"/><path d="M43 17v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
                 <span class="text-lg font-extrabold tracking-tight">{!! str_replace('آکادمی', "<span class='text-primary-500'>آکادمی</span>", $settings->site_name) !!}</span>
@@ -72,7 +72,7 @@
 
     <!-- فوتر تیره سبزلرنی -->
     <footer class="mt-16 bg-slate-800 text-slate-300 dark:bg-night-soft">
-        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 md:grid-cols-4">
+        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 md:grid-cols-4">
             <div class="md:col-span-2">
                 <div class="mb-3 flex items-center gap-2">
                     <svg class="h-8 w-8 text-primary-400" viewBox="0 0 48 48" fill="currentColor"><path d="M24 6 2 16l22 10 22-10L24 6Z"/><path d="M11 21.5v9.3c0 1.6.9 3 2.3 3.9 3 1.9 6.9 3.3 10.7 3.3s7.7-1.4 10.7-3.3c1.4-.9 2.3-2.3 2.3-3.9v-9.3L24 28.5 11 21.5Z" opacity=".85"/><path d="M43 17v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>

@@ -140,7 +140,7 @@
                 </div>
             </header>
 
-            <main class="mx-auto w-full max-w-6xl flex-1 p-4 md:p-8">
+            <main class="mx-auto w-full max-w-7xl flex-1 p-4 md:p-8">
                 @yield('content')
             </main>
         </div>
