@@ -60,28 +60,54 @@
                         @php($chapters = $course->chapters)
                         @php($withoutChapter = $courseFiles->whereNull('chapter_id'))
                         @if($chapters->isNotEmpty())
-                            @foreach($chapters as $chapter)
-                                @php($chapterFiles = $courseFiles->where('chapter_id', $chapter->id))
-                                @if($chapterFiles->isNotEmpty())
-                                    <h3 class="mb-2 mt-4 flex items-center gap-2 text-md font-bold first:mt-0 text-primary-600 dark:text-primary-300">
-                                        <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-primary-500/10 text-[11px] font-bold text-primary-600 dark:text-primary-300">{{ $loop->iteration }}</span>
-                                        {{ $chapter->title }}
-                                    </h3>
-                                    <ul class="divide-y divide-slate-100 dark:divide-white/5">
-                                        @foreach($chapterFiles as $file)
-                                            @include('partials.course-file-row', ['file' => $file])
-                                        @endforeach
-                                    </ul>
+                            {{-- آکاردئون فصل‌ها: به‌صورت پیش‌فرض فقط گروه اول باز است --}}
+                            @php($openGroups = 0)
+                            <div data-accordion class="space-y-3">
+                                @foreach($chapters as $chapter)
+                                    @php($chapterFiles = $courseFiles->where('chapter_id', $chapter->id))
+                                    @if($chapterFiles->isNotEmpty())
+                                        @php($openGroups++)
+                                        <details class="group overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/60 transition-colors open:border-primary-400/60 dark:border-white/10 dark:bg-white/5 dark:open:border-primary-500/40" @if($openGroups === 1) open @endif>
+                                            <summary class="flex cursor-pointer select-none list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+                                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary-500/10 text-[11px] font-bold text-primary-600 dark:text-primary-300">{{ $loop->iteration }}</span>
+                                                <span class="min-w-0 flex-1 truncate text-sm font-bold">{{ $chapter->title }}</span>
+                                                <span class="shrink-0 rounded-full bg-slate-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{{ fa($chapterFiles->count()) }} جلسه</span>
+                                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-transform duration-300 group-open:rotate-180">
+                                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                                </span>
+                                            </summary>
+                                            <div data-accordion-body>
+                                                <ul class="mx-4 mb-4 divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-white dark:divide-white/5 dark:border-white/5 dark:bg-white/[0.03]">
+                                                    @foreach($chapterFiles as $file)
+                                                        @include('partials.course-file-row', ['file' => $file])
+                                                    @endforeach
+                                                </ul>
+                                            </div>
+                                        </details>
+                                    @endif
+                                @endforeach
+                                @if($withoutChapter->isNotEmpty())
+                                    <details class="group overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/60 transition-colors open:border-primary-400/60 dark:border-white/10 dark:bg-white/5 dark:open:border-primary-500/40" @if($openGroups === 0) open @endif>
+                                        <summary class="flex cursor-pointer select-none list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
+                                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-500/10 text-slate-500 dark:text-slate-300">
+                                                <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5m8.25 3v6.75m4.5-6.75v6.75m-10.5-6.75v6.75m-3.375-14.25h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z"/></svg>
+                                            </span>
+                                            <span class="min-w-0 flex-1 truncate text-sm font-bold">سایر فایل‌ها</span>
+                                            <span class="shrink-0 rounded-full bg-slate-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">{{ fa($withoutChapter->count()) }} جلسه</span>
+                                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-transform duration-300 group-open:rotate-180">
+                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                                            </span>
+                                        </summary>
+                                        <div data-accordion-body>
+                                            <ul class="mx-4 mb-4 divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-white dark:divide-white/5 dark:border-white/5 dark:bg-white/[0.03]">
+                                                @foreach($withoutChapter as $file)
+                                                    @include('partials.course-file-row', ['file' => $file])
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    </details>
                                 @endif
-                            @endforeach
-                            @if($withoutChapter->isNotEmpty())
-                                <h3 class="mb-2 mt-5 text-sm font-bold">سایر فایل‌ها</h3>
-                                <ul class="divide-y divide-slate-100 dark:divide-white/5">
-                                    @foreach($withoutChapter as $file)
-                                        @include('partials.course-file-row', ['file' => $file])
-                                    @endforeach
-                                </ul>
-                            @endif
+                            </div>
                         @else
                             <ul class="divide-y divide-slate-100 dark:divide-white/5">
                                 @foreach($courseFiles as $file)

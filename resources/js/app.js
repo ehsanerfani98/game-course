@@ -692,3 +692,27 @@ $('[data-files-board]').each(function () {
         });
     });
 });
+
+/* ==================== آکاردئون فصل‌های دوره (صفحه عمومی دوره) ==================== */
+// با کلیک روی هر فصل، محتوای آن با انیمیشن اسلاید باز/بسته می‌شود.
+// حالت پیش‌فرض (فصل اول باز و بقیه بسته) در blade با ویژگی open تعیین می‌شود.
+$(document).on('click', '[data-accordion] details > summary', function (e) {
+    e.preventDefault();
+
+    const $details = $(this).closest('details');
+    const $body = $details.children('[data-accordion-body]').first();
+
+    if ($details[0].hasAttribute('open')) {
+        // بستن: ابتدا محتوا با اسلاید جمع می‌شود، سپس ویژگی open حذف می‌گردد
+        $body.stop(true, true).slideUp(220, function () {
+            $details.removeAttr('open');
+            $body.removeAttr('style');
+        });
+    } else {
+        // باز کردن: ویژگی open بلافاصله ثبت و محتوا با اسلاید نمایش داده می‌شود
+        $details.attr('open', '');
+        $body.hide().stop(true, true).slideDown(220, function () {
+            $body.removeAttr('style');
+        });
+    }
+});
