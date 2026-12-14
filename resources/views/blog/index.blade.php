@@ -27,7 +27,7 @@
                 'description' => 'به‌زودی اولین مقالات آموزشی اینجا قرار می‌گیرند.',
             ])
         @else
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach($posts as $post)
                     <article class="card group flex flex-col overflow-hidden transition hover:shadow-lg">
                         <a href="{{ route('blog.show', $post) }}" class="relative block h-44 overflow-hidden {{ $post->cover_path ? '' : 'grid-bg' }}">

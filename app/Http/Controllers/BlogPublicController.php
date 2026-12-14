@@ -12,7 +12,7 @@ class BlogPublicController extends Controller
         $posts = BlogPost::published()
             ->latest('published_at')
             ->latest('id')
-            ->paginate(9)
+            ->paginate(8)
             ->withQueryString();
 
         return view('blog.index', compact('posts'));

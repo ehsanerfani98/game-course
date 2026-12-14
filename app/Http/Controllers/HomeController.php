@@ -21,7 +21,7 @@ class HomeController extends Controller
         $posts = BlogPost::published()
             ->latest('published_at')
             ->latest('id')
-            ->limit(3)
+            ->limit(4)
             ->get();
 
         $stats = [

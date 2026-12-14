@@ -24,7 +24,7 @@ class BlogPostController extends Controller
             ->when($q !== '', fn ($query) => $query->where('title', 'like', "%{$q}%"))
             ->when(in_array($status, ['draft', 'published'], true), fn ($query) => $query->where('status', $status))
             ->latest()
-            ->paginate(15)
+            ->paginate(16)
             ->withQueryString();
 
         return view('admin.blog.index', compact('posts', 'q', 'status'));
