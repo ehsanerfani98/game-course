@@ -43,7 +43,7 @@
                                     @endif
                                 </td>
                                 <td class="table-td text-sm">{{ fa($user->permissions_count) }}</td>
-                                <td class="table-td text-xs">{{ jdate($user->created_at) }}</td>
+                                <td class="table-td text-xs">{{ fa_date($user->created_at) }}</td>
                                 <td class="table-td">
                                     <a href="{{ route('admin.users.show', $user) }}" class="btn-ghost !px-3 !py-1.5 text-xs">مشاهده و صدور مجوز</a>
                                 </td>

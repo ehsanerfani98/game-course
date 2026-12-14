@@ -58,7 +58,7 @@
                                     @endif
                                 </td>
                                 <td class="table-td max-w-48 text-xs text-slate-500 dark:text-slate-400">{{ $r->user_note ?: '—' }}</td>
-                                <td class="table-td text-xs">{{ jdate($r->created_at) }}</td>
+                                <td class="table-td text-xs">{{ fa_date($r->created_at) }}</td>
                                 <td class="table-td">
                                     @if($r->status->value === 'pending')
                                         @include('components.badge', ['color' => 'amber', 'slot' => 'در انتظار'])
@@ -78,7 +78,7 @@
                                         <div class="text-xs text-slate-400">
                                             {{ $r->admin_note ?: '—' }}
                                             @if($r->handled_at)
-                                                <div class="mt-1">{{ jdatetime($r->handled_at) }}</div>
+                                                <div class="mt-1">{{ fa_datetime($r->handled_at) }}</div>
                                             @endif
                                         </div>
                                     @endif

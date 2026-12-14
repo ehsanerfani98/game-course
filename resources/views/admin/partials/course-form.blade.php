@@ -61,14 +61,8 @@
 
             <div>
                 <label class="label-base">کاور دوره</label>
-                @if(isset($course) && $course->exists && $course->cover_path)
-                    <div class="mb-2 flex items-center gap-3">
-                        <img data-cover-img src="{{ asset('uploads/'.$course->cover_path) }}" alt="کاور فعلی" class="h-16 w-28 rounded-lg border border-slate-200 object-fill dark:border-white/10">
-                        <span class="text-xs text-slate-400">برای تغییر، فایل جدید انتخاب کنید</span>
-                    </div>
-                @endif
-                <input type="file" name="cover" accept="image/*" data-cover-preview class="input-base !py-2 file:ml-3 file:rounded-lg file:border-0 file:bg-primary-500/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-600">
-                @error('cover')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                @include('partials.media-field', ['name' => 'cover_path', 'value' => old('cover_path', $course->cover_path ?? '')])
+                @error('cover_path')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
             </div>
 
             <div class="md:col-span-2">

@@ -11,6 +11,9 @@ import 'jodit/esm/plugins/clipboard/clipboard.js';
 import 'jodit/esm/plugins/hr/hr.js';
 import 'jodit/esm/plugins/symbols/symbols.js';
 import 'jodit/esm/plugins/source/source.js';
+// درگ دراپ داخلی تصاویر داخل ادیتور + دستگیره‌های تغییر اندازه تصویر و جدول
+import 'jodit/esm/plugins/drag-and-drop-element/drag-and-drop-element.js';
+import 'jodit/esm/plugins/resizer/resizer.js';
 
 window.$ = window.jQuery = $;
 
@@ -221,7 +224,6 @@ $(document).on('change', '[data-cover-preview]', function () {
         reader.readAsDataURL(input.files[0]);
     }
 });
-
 /* ==================== منوی موبایل پنل ==================== */
 $(document).on('click', '[data-sidebar-toggle]', function () {
     $('#panel-sidebar').toggleClass('translate-x-full');
@@ -236,7 +238,11 @@ $(document).on('click', '#sidebar-backdrop', function () {
 /* ==================== ادیتور متن (Jodit) ==================== */
 const escapeHtml = (value) => $('<i>').text(String(value ?? '')).html();
 
-/* ---- مدیا پیکر ادیتور (شبیه بخش رسانه وردپرس) ---- */
+/* ---- مدیا پیکر (شبیه بخش رسانه وردپرس) ----
+   دو حالت استفاده دارد:
+   1) داخل ادیتور متن (Jodit) برای درج تصویر
+   2) برای فیلدهای تصویر فرم‌ها (کاور دوره، تصویر هیرو، کاور بلاگ و...)
+      با دکمه‌های [data-media-picker] و hidden input + پیش‌نمایش */
 let pickerEditor = null;
 const pickerState = {
     listUrl: '',
@@ -245,6 +251,7 @@ const pickerState = {
     page: 1,
     lastPage: 1,
     selectedUrl: null,
+    onSelect: null, // حالت فیلد فرم: کال‌بک دریافت URL
 };
 
 function buildMediaPickerModal() {
@@ -379,7 +386,16 @@ function loadMediaPicker(reset) {
 }
 
 function insertMediaImage(url) {
-    if (!pickerEditor || !url) return;
+    if (!url) return;
+
+    // حالت فیلد فرم: URL به کال‌بک داده می‌شود (hidden input + پیش‌نمایش)
+    if (pickerState.onSelect) {
+        pickerState.onSelect(url);
+        closeModals();
+        return;
+    }
+
+    if (!pickerEditor) return;
 
     pickerEditor.s.focus();
     pickerEditor.s.insertImage(url);
@@ -393,6 +409,7 @@ function openMediaPicker(editor, listUrl, uploadUrl) {
     pickerState.uploadUrl = uploadUrl;
     pickerState.q = '';
     pickerState.selectedUrl = null;
+    pickerState.onSelect = null;
 
     buildMediaPickerModal();
     $('#media-picker-search').val('');
@@ -402,18 +419,176 @@ function openMediaPicker(editor, listUrl, uploadUrl) {
     loadMediaPicker(true);
 }
 
+/* ---- حالت فیلد فرم: فیلد تصویر + دکمه انتخاب از رسانه‌ها ---- */
+
+/* تبدیل URL کامل تصویر به مسیر نسبی رسانه (media/2026-12/x.png)
+   تا در بک‌اند ذخیره شود؛ پیش‌نمایش با URL کامل رندر می‌شود. */
+function mediaUrlToPath(url) {
+    if (!url) return '';
+
+    try {
+        const u = new URL(url, window.location.origin);
+        const marker = '/uploads/';
+        const idx = u.pathname.indexOf(marker);
+
+        return idx === -1 ? '' : decodeURIComponent(u.pathname.slice(idx + marker.length));
+    } catch (e) {
+        return '';
+    }
+}
+
+function setMediaFieldValue(url) {
+    const target = pickerState.fieldTarget;
+
+    if (!target) return;
+
+    const $input = $(target.input);
+    const $preview = $(target.preview);
+    const $wrap = $(target.wrap);
+
+    $input.val(mediaUrlToPath(url)).trigger('change');
+
+    if (url) {
+        $preview.attr('src', url).removeClass('hidden');
+        $wrap.removeClass('hidden');
+    } else {
+        $preview.attr('src', '').addClass('hidden');
+        $wrap.addClass('hidden');
+    }
+}
+
+$(document).on('click', '[data-media-picker]', function (e) {
+    e.preventDefault();
+
+    const $btn = $(this);
+    const $field = $btn.closest('[data-media-field]');
+    if (!$field.length) return;
+
+    pickerEditor = null;
+    pickerState.onSelect = (url) => setMediaFieldValue(url);
+    pickerState.fieldTarget = {
+        input: $field.find('[data-media-input]').get(0),
+        preview: $field.find('[data-media-preview]').get(0),
+        wrap: $field.find('[data-media-preview-wrap]').get(0),
+    };
+    pickerState.listUrl = $btn.attr('data-media-picker-list') || '';
+    pickerState.uploadUrl = $btn.attr('data-media-picker-upload') || '';
+    pickerState.q = '';
+    pickerState.selectedUrl = null;
+
+    buildMediaPickerModal();
+    $('#media-picker-search').val('');
+    $('#media-picker-insert').prop('disabled', true);
+
+    openModal('media-picker-modal');
+    loadMediaPicker(true);
+});
+
+/* حذف تصویر انتخاب‌شده فیلد (hidden input خالی می‌شود) */
+$(document).on('click', '[data-media-clear]', function (e) {
+    e.preventDefault();
+    pickerState.fieldTarget = {
+        input: $(this).closest('[data-media-field]').find('[data-media-input]').get(0),
+        preview: $(this).closest('[data-media-field]').find('[data-media-preview]').get(0),
+        wrap: $(this).closest('[data-media-field]').find('[data-media-preview-wrap]').get(0),
+    };
+    setMediaFieldValue('');
+});
+
+/* ==================== پاسخ به نظرات دوره ==================== */
+$(document).on('click', '[data-comment-reply]', function () {
+    const $form = $('#comment-form');
+    if (!$form.length) return;
+
+    $form.find('[data-comment-parent]').val($(this).data('comment-reply'));
+    $form.find('[data-comment-reply-name]').text($(this).data('comment-author'));
+    $form.find('[data-comment-reply-indicator]').removeClass('hidden').addClass('flex');
+    $form.find('textarea').trigger('focus');
+});
+
+$(document).on('click', '[data-comment-reply-cancel]', function () {
+    const $form = $('#comment-form');
+    if (!$form.length) return;
+
+    $form.find('[data-comment-parent]').val('');
+    $form.find('[data-comment-reply-indicator]').addClass('hidden').removeClass('flex');
+});
+
+/* ---- تراز تصویر در ادیتور ----
+   دکمه align جودیت فقط text-align بلاک را تغییر می‌دهد و روی تصویر انتخاب‌شده
+   اثری ندارد. اینجا قبل از اجرای دستورهای justify چک می‌کنیم اگر تصویری
+   انتخاب شده، تراز مستقیماً روی خود تصویر اعمال شود (شبیه پاپ‌آپ تصویر):
+   وسط‌چین = بلاک شدن تصویر با margin خودکار، چپ/راست = float متناسب. */
+function selectedImage(editor) {
+    const current = editor.s.current();
+
+    if (!current || current.nodeType !== 1) return null;
+
+    if (current.nodeName === 'IMG') return current;
+
+    // وقتی کل محدوده انتخابی فقط یک تصویر است
+    const range = editor.s.range;
+    if (range && range.commonAncestorContainer && range.commonAncestorContainer.nodeType === 1) {
+        const container = range.commonAncestorContainer;
+        const imgs = container.querySelectorAll ? container.querySelectorAll('img') : [];
+        if (imgs.length === 1 && $(container).text().trim() === '' && container.nodeName !== 'IMG') {
+            return imgs[0];
+        }
+    }
+
+    return null;
+}
+
+function applyImageAlignment(editor, command) {
+    const img = selectedImage(editor);
+
+    if (!img) return false;
+
+    const align = {
+        justifycenter: 'center',
+        justifyleft: 'left',
+        justifyright: 'right',
+        justifyfull: 'normal',
+    }[command] || 'normal';
+
+    // پاکسازی تراز قبلی تصویر
+    img.style.float = '';
+    img.style.display = '';
+    img.style.marginLeft = '';
+    img.style.marginRight = '';
+    img.style.marginInlineStart = '';
+    img.style.marginInlineEnd = '';
+
+    if (align === 'center') {
+        img.style.display = 'block';
+        img.style.marginLeft = 'auto';
+        img.style.marginRight = 'auto';
+    } else if (align === 'left' || align === 'right') {
+        img.style.float = align;
+    }
+
+    // اگر پاراگرافِ حاوی تصویر فقط همین تصویر باشد، text-align قبلی آن هم پاک می‌شود
+    const parent = img.parentElement;
+    if (parent && parent !== editor.editor && parent.nodeName === 'P' && $(parent).text().trim() === '') {
+        parent.style.textAlign = '';
+    }
+
+    return true; // دستور جودیت اجرا نشود
+}
+
 $('[data-editor]').each(function () {
     const $textarea = $(this);
     const uploadUrl = $textarea.data('editor-upload') || '';
     const listUrl = $textarea.data('editor-media') || '';
 
-    Jodit.make(this, {
+    const editor = Jodit.make(this, {
         language: 'fa',
         rtl: true,
         height: 320,
         maxWidth: '100%',
         saveHTMLInFile: false,
         enableDragAndDropFileToEditor: true,
+        imageDefaultWidth: 0,
         controls: {
             mediaPicker: {
                 icon: 'image',
@@ -458,6 +633,13 @@ $('[data-editor]').each(function () {
             'hr', 'symbols', 'table', '|',
             'source', 'fullsize',
         ],
+    });
+
+    // تصحیح تراز تصاویر: دستورهای justify فقط وقتی تصویر انتخاب شده رهگیری می‌شوند
+    ['justifycenter', 'justifyleft', 'justifyright', 'justifyfull'].forEach((command) => {
+        editor.e.on('beforeCommand' + command.charAt(0).toUpperCase() + command.slice(1), () => {
+            return applyImageAlignment(editor, command) ? false : undefined;
+        });
     });
 });
 

@@ -229,6 +229,23 @@ html.dark {
     @apply my-4 max-w-full rounded-xl border border-slate-200 dark:border-white/10;
 }
 
+/* تصویر وسط‌چین‌شده از ادیتور (display: block + margin خودکار) */
+.rich-text img[style*="display: block"],
+.rich-text img[style*="display:block"] {
+    @apply mx-auto;
+}
+
+/* تصاویر شناور (چپ/راست با متن در پیچش) فاصله مناسب متن بگیرند */
+.rich-text img[style*="float: left"],
+.rich-text img[style*="float:left"] {
+    @apply me-4 mb-2;
+}
+
+.rich-text img[style*="float: right"],
+.rich-text img[style*="float:right"] {
+    @apply ms-4 mb-2;
+}
+
 .rich-text blockquote {
     @apply my-4 border-r-4 border-primary-400/60 bg-primary-500/5 px-4 py-2 text-slate-600 dark:text-slate-300;
 }

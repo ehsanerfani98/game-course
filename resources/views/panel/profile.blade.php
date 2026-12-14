@@ -45,11 +45,11 @@
                 </div>
                 <div class="flex items-center justify-between">
                     <span class="text-slate-500 dark:text-slate-400">تاریخ عضویت</span>
-                    <span class="font-semibold">{{ jdate(auth()->user()->created_at) }}</span>
+                    <span class="font-semibold">{{ fa_date(auth()->user()->created_at) }}</span>
                 </div>
                 <div class="flex items-center justify-between">
                     <span class="text-slate-500 dark:text-slate-400">آخرین ورود</span>
-                    <span class="font-semibold">{{ auth()->user()->last_login_at ? jdatetime(auth()->user()->last_login_at) : '—' }}</span>
+                    <span class="font-semibold">{{ auth()->user()->last_login_at ? fa_datetime(auth()->user()->last_login_at) : '—' }}</span>
                 </div>
             </div>
         </div>

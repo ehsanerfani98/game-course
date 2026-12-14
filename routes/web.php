@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AccessRequestController;
+use App\Http\Controllers\Admin\BlogPostController;
+use App\Http\Controllers\Admin\CommentController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DownloadLogController;
@@ -11,9 +13,11 @@ use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\Auth\OtpLoginController;
+use App\Http\Controllers\BlogPublicController;
 use App\Http\Controllers\CoursePublicController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Panel\CommentController as PanelCommentController;
 use App\Http\Controllers\Panel\DashboardController as PanelDashboardController;
 use App\Http\Controllers\Panel\MyCourseController;
 use App\Http\Controllers\Panel\ProfileController;
@@ -30,6 +34,18 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/about', [\App\Http\Controllers\AboutController::class, 'index'])->name('about');
 Route::get('/courses', [CoursePublicController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course:slug}', [CoursePublicController::class, 'show'])->name('courses.show');
+Route::post('/courses/{course:slug}/comments', [CoursePublicController::class, 'storeComment'])
+    ->middleware(['auth', 'throttle:comments'])
+    ->name('courses.comments.store');
+
+/*
+|--------------------------------------------------------------------------
+| بلاگ
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/blog', [BlogPublicController::class, 'index'])->name('blog.index');
+Route::get('/blog/{post:slug}', [BlogPublicController::class, 'show'])->name('blog.show');
 
 /*
 |--------------------------------------------------------------------------
@@ -83,6 +99,10 @@ Route::middleware('auth')->prefix('panel')->group(function () {
     Route::get('/courses/{course:slug}', [MyCourseController::class, 'show'])->name('panel.courses.show');
     Route::post('/courses/{course:slug}/request', [MyCourseController::class, 'requestAccess'])->name('panel.courses.request');
     Route::post('/files/{file}/link', [MyCourseController::class, 'fileLink'])->name('panel.files.link');
+
+    // نظرات من (دوره‌ها)
+    Route::get('/comments', [PanelCommentController::class, 'index'])->name('panel.comments.index');
+    Route::delete('/comments', [PanelCommentController::class, 'destroy'])->name('panel.comments.destroy');
 
     Route::get('/tickets', [PanelTicketController::class, 'index'])->name('panel.tickets.index');
     Route::post('/tickets', [PanelTicketController::class, 'store'])->name('panel.tickets.store');
@@ -149,6 +169,22 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
     Route::get('/tickets/{ticket}', [AdminTicketController::class, 'show'])->name('admin.tickets.show');
     Route::post('/tickets/{ticket}/reply', [AdminTicketController::class, 'reply'])->name('admin.tickets.reply');
     Route::post('/tickets/{ticket}/status', [AdminTicketController::class, 'status'])->name('admin.tickets.status');
+
+    // بلاگ
+    Route::get('/blog', [BlogPostController::class, 'index'])->name('admin.blog.index');
+    Route::get('/blog/create', [BlogPostController::class, 'create'])->name('admin.blog.create');
+    Route::post('/blog', [BlogPostController::class, 'store'])->name('admin.blog.store');
+    Route::get('/blog/{post:slug}/edit', [BlogPostController::class, 'edit'])->name('admin.blog.edit');
+    Route::put('/blog/{post:slug}', [BlogPostController::class, 'update'])->name('admin.blog.update');
+    Route::post('/blog/{post:slug}/toggle', [BlogPostController::class, 'toggleStatus'])->name('admin.blog.toggle');
+    Route::delete('/blog/{post:slug}', [BlogPostController::class, 'destroy'])->name('admin.blog.destroy');
+
+    // نظرات دوره‌ها
+    Route::get('/comments', [CommentController::class, 'index'])->name('admin.comments.index');
+    Route::post('/comments/approve', [CommentController::class, 'approve'])->name('admin.comments.approve');
+    Route::post('/comments/reject', [CommentController::class, 'reject'])->name('admin.comments.reject');
+    Route::post('/comments/reply', [CommentController::class, 'reply'])->name('admin.comments.reply');
+    Route::delete('/comments', [CommentController::class, 'destroy'])->name('admin.comments.destroy');
 
     // رسانه (مدیریت فایل‌ها و تصاویر)
     Route::get('/media', [MediaController::class, 'index'])->name('admin.media.index');

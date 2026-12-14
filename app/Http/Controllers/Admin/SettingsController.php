@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Media;
 use App\Settings\SiteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,7 @@ class SettingsController extends Controller
 
     public function update(Request $request, SiteSettings $settings): RedirectResponse
     {
-        $data = $request->validate([
+        $rules = [
             'site_name' => ['required', 'string', 'max:100'],
             'site_tagline' => ['nullable', 'string', 'max:200'],
             'about_text' => ['nullable', 'string', 'max:60000'],
@@ -38,7 +39,7 @@ class SettingsController extends Controller
 
             'home_hero_title' => ['nullable', 'string', 'max:200'],
             'home_hero_subtitle' => ['nullable', 'string', 'max:400'],
-            'home_hero_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'home_hero_image' => ['nullable'],
             'remove_home_hero_image' => ['nullable', 'boolean'],
 
             'home_features_title' => ['nullable', 'string', 'max:150'],
@@ -64,32 +65,43 @@ class SettingsController extends Controller
 
             'home_cta_title' => ['nullable', 'string', 'max:150'],
             'home_cta_text' => ['nullable', 'string', 'max:500'],
-        ], [
+        ];
+
+        $messages = [
             'site_name.required' => 'نام سایت الزامی است.',
             '*.required' => 'این فیلد الزامی است.',
-            'home_hero_image.image' => 'تصویر هیرو باید تصویر باشد.',
-            'home_hero_image.mimes' => 'تصویر هیرو باید از نوع JPG، PNG یا WebP باشد.',
-            'home_hero_image.max' => 'حجم تصویر هیرو حداکثر ۴ مگابایت است.',
-        ]);
+            'home_hero_image.string' => 'تصویر هیرو نامعتبر است.',
+            'home_hero_image.max' => 'مسیر تصویر هیرو بیش از حد طولانی است.',
+        ];
+
+        $data = $request->validate($rules, $messages);
 
         // فیلدهای خالی بعد از ConvertEmptyStringsToNull به null تبدیل می‌شوند؛ چون
         // پراپرتی‌های تنظیمات از نوع string غیرقابل‌نال هستند، قبل از fill به '' تبدیل می‌کنیم
         // تا خطای «Cannot assign null to property ... of type string» رخ ندهد.
         $data = array_map(static fn ($value) => $value === null ? '' : $value, $data);
 
-        // حذف تصویر هیرو در صورت درخواست مدیر
-        if ($request->boolean('remove_home_hero_image') && $settings->home_hero_image) {
-            Storage::disk('public')->delete($settings->home_hero_image);
+        // حذف تصویر هیرو در صورت درخواست مدیر (فایل کتابخانه رسانه فقط از بخش رسانه حذف می‌شود)
+        if ($request->boolean('remove_home_hero_image')) {
+            $this->deleteLegacyHeroFile($settings->home_hero_image);
             $settings->home_hero_image = null;
         }
 
-        // جایگزینی تصویر هیرو (فایل قبلی از هاست حذف می‌شود)
+        // جایگزینی تصویر هیرو: اول فایل آپلودی، سپس تصویر انتخاب‌شده از مدیا پیکر
+        // (hidden input خالی یعنی تصویر حذف شده است)
         if ($request->hasFile('home_hero_image')) {
-            if ($settings->home_hero_image) {
-                Storage::disk('public')->delete($settings->home_hero_image);
-            }
+            $this->deleteLegacyHeroFile($settings->home_hero_image);
 
             $settings->home_hero_image = $request->file('home_hero_image')->store('site', 'public');
+        } elseif (($path = $this->resolveMediaImagePath($data['home_hero_image'] ?? null)) !== null) {
+            if ($path !== $settings->home_hero_image) {
+                $this->deleteLegacyHeroFile($settings->home_hero_image);
+            }
+
+            $settings->home_hero_image = $path;
+        } elseif ($request->has('home_hero_image')) {
+            $this->deleteLegacyHeroFile($settings->home_hero_image);
+            $settings->home_hero_image = null;
         }
 
         unset($data['home_hero_image'], $data['remove_home_hero_image']);
@@ -99,6 +111,37 @@ class SettingsController extends Controller
         $settings->fill($data)->save();
 
         return back()->with('status', 'تنظیمات با موفقیت ذخیره شد.');
+    }
+
+    /**
+     * حذف فایل تصویر هیرو قدیمی از هاست؛ فایل‌های کتابخانه رسانه فقط از خود بخش رسانه حذف می‌شوند
+     */
+    private function deleteLegacyHeroFile(?string $path): void
+    {
+        if ($path && ! Media::isLibraryPath($path)) {
+            Storage::disk('public')->delete($path);
+        }
+    }
+
+    /**
+     * اعتبارسنجی مسیر تصویر هیرو انتخاب‌شده از مدیا پیکر
+     * فقط مسیر کتابخانه رسانه یا فایل‌های قدیمی site/ پذیرفته می‌شود.
+     */
+    private function resolveMediaImagePath(mixed $path): ?string
+    {
+        if (! is_string($path) || $path === '' || str_contains($path, '..')) {
+            return null;
+        }
+
+        if (Media::isLibraryPath($path)) {
+            return $path;
+        }
+
+        if (str_starts_with($path, 'site/') && Storage::disk('public')->exists($path)) {
+            return $path;
+        }
+
+        return null;
     }
 
     /**

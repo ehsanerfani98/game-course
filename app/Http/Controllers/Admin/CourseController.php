@@ -7,6 +7,7 @@ use App\Enums\CourseLevel;
 use App\Enums\CourseStatus;
 use App\Models\Course;
 use App\Models\CourseChapter;
+use App\Models\Media;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -38,8 +39,11 @@ class CourseController extends Controller
 
         $data['slug'] = $this->uniqueSlug($data['slug'] ?? null, $data['title']);
 
+        // کاور: اولویت با فایل آپلودی قدیمی، سپس تصویر انتخاب‌شده از مدیا پیکر
         if ($request->hasFile('cover')) {
             $data['cover_path'] = $request->file('cover')->store('covers', 'public');
+        } else {
+            $data['cover_path'] = $this->resolveCoverPath($request->input('cover_path'));
         }
 
         Course::create($data);
@@ -59,16 +63,54 @@ class CourseController extends Controller
         $data['slug'] = $this->uniqueSlug($data['slug'] ?? null, $data['title'], $course->id);
 
         if ($request->hasFile('cover')) {
-            // فایل کاور قبلی از هاست حذف می‌شود تا فضا اشغال نماند
-            if ($course->cover_path) {
-                Storage::disk('public')->delete($course->cover_path);
-            }
+            // فایل کاور قبلی از هاست حذف می‌شود تا فضا اشغال نماند (فایل کتابخانه رسانه حذف نمی‌شود)
+            $this->deleteCoverFile($course->cover_path);
             $data['cover_path'] = $request->file('cover')->store('covers', 'public');
+        } else {
+            $newCover = $this->resolveCoverPath($request->input('cover_path'));
+
+            if ($newCover !== $course->cover_path) {
+                // کاور قبلی حذف می‌شود مگر اینکه فایل کتابخانه رسانه باشد
+                $this->deleteCoverFile($course->cover_path);
+            }
+
+            $data['cover_path'] = $newCover;
         }
 
         $course->update($data);
 
         return back()->with('status', 'دوره با موفقیت به‌روزرسانی شد.');
+    }
+
+    /**
+     * حذف فایل کاور از هاست؛ فایل‌های کتابخانه رسانه فقط از خود بخش رسانه حذف می‌شوند
+     */
+    private function deleteCoverFile(?string $path): void
+    {
+        if ($path && ! Media::isLibraryPath($path)) {
+            Storage::disk('public')->delete($path);
+        }
+    }
+
+    /**
+     * اعتبارسنجی مسیر کاور انتخاب‌شده از مدیا پیکر
+     * فقط مسیر کتابخانه رسانه یا فایل‌های قدیمی covers/ پذیرفته می‌شود.
+     */
+    private function resolveCoverPath(mixed $path): ?string
+    {
+        if (! is_string($path) || $path === '' || str_contains($path, '..')) {
+            return null;
+        }
+
+        if (Media::isLibraryPath($path)) {
+            return $path;
+        }
+
+        if (str_starts_with($path, 'covers/') && Storage::disk('public')->exists($path)) {
+            return $path;
+        }
+
+        return null;
     }
 
     public function destroy(Course $course): RedirectResponse
@@ -80,7 +122,7 @@ class CourseController extends Controller
             }
         }
 
-        if ($course->cover_path) {
+        if ($course->cover_path && ! Media::isLibraryPath($course->cover_path)) {
             Storage::disk('public')->delete($course->cover_path);
         }
 
@@ -299,11 +341,13 @@ class CourseController extends Controller
             'status' => ['required', 'in:'.implode(',', array_column(CourseStatus::cases(), 'value'))],
             'sort' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'cover' => ['nullable', 'image', 'max:4096'],
+            'cover_path' => ['nullable', 'string', 'max:500', 'regex:#^[a-zA-Z0-9_\-/]+\.(jpg|jpeg|png|gif|webp)$#'],
         ], [
             'title.required' => 'عنوان دوره الزامی است.',
             'price.required' => 'قیمت دوره الزامی است.',
             'slug.regex' => 'اسلاگ فقط می‌تواند شامل حروف انگلیسی، عدد و خط تیره باشد.',
             'cover.image' => 'کاور باید تصویر باشد.',
+            'cover_path.regex' => 'مسیر تصویر کاور معتبر نیست.',
             'discount_percent.max' => 'درصد تخفیف حداکثر ۱۰۰ است.',
         ]);
     }

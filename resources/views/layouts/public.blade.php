@@ -40,6 +40,7 @@
                 --}}
                 <a href="{{ route('home') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-white/5 dark:hover:text-primary-300 {{ request()->routeIs('home') ? 'bg-primary-50 text-primary-700 dark:bg-white/5 dark:text-primary-300' : 'text-slate-600 dark:text-slate-300' }}">خانه</a>
                 <a href="{{ route('courses.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-white/5 dark:hover:text-primary-300 {{ request()->routeIs('courses.*') ? 'bg-primary-50 text-primary-700 dark:bg-white/5 dark:text-primary-300' : 'text-slate-600 dark:text-slate-300' }}">دوره‌ها</a>
+                <a href="{{ route('blog.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-white/5 dark:hover:text-primary-300 {{ request()->routeIs('blog.*') ? 'bg-primary-50 text-primary-700 dark:bg-white/5 dark:text-primary-300' : 'text-slate-600 dark:text-slate-300' }}">بلاگ</a>
                 <a href="{{ route('about') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-white/5 dark:hover:text-primary-300 {{ request()->routeIs('about') ? 'bg-primary-50 text-primary-700 dark:bg-white/5 dark:text-primary-300' : 'text-slate-600 dark:text-slate-300' }}">درباره ما</a>
             </nav>
 
@@ -84,6 +85,7 @@
                 <h3 class="mb-3 text-sm font-bold text-white">دسترسی سریع</h3>
                 <ul class="space-y-2 text-sm text-slate-400">
                     <li><a class="transition hover:text-primary-400" href="{{ route('courses.index') }}">همه دوره‌ها</a></li>
+                    <li><a class="transition hover:text-primary-400" href="{{ route('blog.index') }}">بلاگ آموزشی</a></li>
                     <li><a class="transition hover:text-primary-400" href="{{ route('about') }}">درباره ما</a></li>
                     @auth
                         <li><a class="transition hover:text-primary-400" href="{{ route('panel.tickets.index') }}">پشتیبانی و تیکت</a></li>

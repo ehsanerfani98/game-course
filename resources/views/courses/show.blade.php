@@ -91,6 +91,54 @@
                         @endif
                     @endif
                 </div>
+
+                <!-- نظرات دوره -->
+                <div class="card p-6" id="comments">
+                    <h2 class="mb-5 flex items-center gap-2 text-lg font-bold">
+                        نظرات
+                        <span class="rounded-full bg-primary-500/10 px-2.5 py-0.5 text-xs font-bold text-primary-600 dark:text-primary-300">{{ fa($comments->total()) }}</span>
+                    </h2>
+
+                    {{-- فرم ثبت نظر --}}
+                    @auth
+                        <form method="POST" action="{{ route('courses.comments.store', $course) }}" class="mb-8" id="comment-form">
+                            @csrf
+                            <input type="hidden" name="parent_id" value="" data-comment-parent>
+                            <div data-comment-reply-indicator class="mb-2 hidden items-center justify-between rounded-xl bg-primary-500/10 px-3 py-2 text-xs font-semibold text-primary-600 dark:text-primary-300">
+                                <span>در حال پاسخ به <span data-comment-reply-name></span></span>
+                                <button type="button" data-comment-reply-cancel class="text-xs font-bold text-rose-500 hover:underline">لغو</button>
+                            </div>
+                            <textarea name="body" rows="3" required class="input-base" placeholder="نظر یا پرسش خود را درباره این دوره بنویسید...">{{ old('body') }}</textarea>
+                            @error('body')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                            <div class="mt-3 flex items-center justify-between gap-3">
+                                <p class="text-xs text-slate-400">پس از تأیید مدیریت، نظر شما نمایش داده می‌شود.</p>
+                                <button type="submit" class="btn-primary">ثبت نظر</button>
+                            </div>
+                        </form>
+                    @else
+                        <div class="mb-8 rounded-xl border border-primary-500/30 bg-primary-500/10 p-4 text-center text-sm">
+                            برای ثبت نظر باید وارد حساب خود شوید.
+                            <div class="mt-3">
+                                <a href="{{ route('auth.login') }}" class="btn-primary !px-5 !py-2 text-xs">ورود / ثبت‌نام</a>
+                            </div>
+                        </div>
+                    @endauth
+
+                    {{-- فهرست نظرات --}}
+                    @if($comments->isEmpty())
+                        <p class="text-sm text-slate-400">هنوز نظری ثبت نشده است؛ اولین نفر باشید!</p>
+                    @else
+                        <ul class="space-y-5">
+                            @foreach($comments as $comment)
+                                <li>
+                                    @include('partials.course-comment', ['comment' => $comment])
+                                </li>
+                            @endforeach
+                        </ul>
+
+                        @include('partials.pager', ['paginator' => $comments])
+                    @endif
+                </div>
             </div>
 
             <!-- کارت خرید -->

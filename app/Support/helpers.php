@@ -11,17 +11,24 @@ if (! function_exists('fa')) {
     }
 }
 
-if (! function_exists('jdate')) {
+/**
+ * نکته مهم: توابع jdate و jdatetime پکیج morilog/jalali با همان نام در autoload
+ * «files» کامپوزر زودتر از helpers.php پروژه لود می‌شوند، پس تعریف هم‌نام اینجا
+ * هیچ‌وقت اجرا نمی‌شد و خروجی همه تاریخ‌ها رشته خام «Y-m-d H:i:s» می‌شد.
+ * برای همین نام‌های یکتای fa_date و fa_datetime تعریف می‌شوند که همیشه
+ * تاریخ شمسی تمیز با ارقام فارسی برمی‌گردانند.
+ */
+if (! function_exists('fa_date')) {
     /** تاریخ شمسی با ارقام فارسی */
-    function jdate(?CarbonInterface $date, string $format = 'Y/m/d'): string
+    function fa_date(?CarbonInterface $date, string $format = 'Y/m/d'): string
     {
         return Persian::jDate($date, $format);
     }
 }
 
-if (! function_exists('jdatetime')) {
+if (! function_exists('fa_datetime')) {
     /** تاریخ و ساعت شمسی با ارقام فارسی */
-    function jdatetime(?CarbonInterface $date): string
+    function fa_datetime(?CarbonInterface $date): string
     {
         return Persian::jDateTime($date);
     }

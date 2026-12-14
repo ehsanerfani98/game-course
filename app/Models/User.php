@@ -51,6 +51,11 @@ class User extends Authenticatable
         return $this->hasMany(Ticket::class);
     }
 
+    public function comments(): HasMany
+    {
+        return $this->hasMany(CourseComment::class);
+    }
+
     /** نمایش نام یا در صورت خالی بودن، لقب کاربر */
     public function displayName(): string
     {

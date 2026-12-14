@@ -28,7 +28,7 @@
                                 <td class="table-td text-xs">{{ $log->file->title }}</td>
                                 <td class="table-td text-xs text-slate-500">{{ $log->course->title }}</td>
                                 <td class="table-td text-xs" dir="ltr">{{ $log->ip }}</td>
-                                <td class="table-td text-xs">{{ jdatetime($log->created_at) }}</td>
+                                <td class="table-td text-xs">{{ fa_datetime($log->created_at) }}</td>
                             </tr>
                         @endforeach
                     </tbody>

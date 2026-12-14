@@ -11,7 +11,7 @@
                     {{ $message->is_staff ? 'پشتیبانی' : $message->user->displayName() }}
                 </span>
             @endif
-            <span>{{ jdatetime($message->created_at) }}</span>
+            <span>{{ fa_datetime($message->created_at) }}</span>
         </div>
         <div class="rounded-2xl rounded-tl-sm border p-4 text-sm leading-7 {{ $message->is_staff
             ? 'border-accent-500/30 bg-accent-500/10 text-slate-700 dark:text-slate-200'

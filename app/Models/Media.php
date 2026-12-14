@@ -29,4 +29,18 @@ class Media extends Model
     {
         return str_starts_with((string) $this->mime, 'image/');
     }
+
+    /**
+     * آیا این مسیر مربوط به کتابخانه رسانه است؟
+     * فایل‌های کتابخانه رسانه فقط از خود بخش رسانه حذف می‌شوند؛
+     * جایگزینی کاور دوره یا تصویر هیرو نباید فایل کتابخانه را پاک کند.
+     */
+    public static function isLibraryPath(?string $path): bool
+    {
+        if ($path === null || $path === '' || str_contains($path, '..')) {
+            return false;
+        }
+
+        return self::query()->where('path', $path)->exists();
+    }
 }

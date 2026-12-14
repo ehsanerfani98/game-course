@@ -76,7 +76,7 @@
                                 </td>
                                 <td class="table-td text-xs">{{ $ticket->priority->label() }}</td>
                                 <td class="table-td text-xs">{{ fa($ticket->messages_count) }}</td>
-                                <td class="table-td text-xs">{{ $ticket->last_reply_at ? jdate($ticket->last_reply_at) : '—' }}</td>
+                                <td class="table-td text-xs">{{ $ticket->last_reply_at ? fa_date($ticket->last_reply_at) : '—' }}</td>
                                 <td class="table-td"><a href="{{ route('panel.tickets.show', $ticket) }}" class="btn-ghost !px-3 !py-1.5 text-xs">مشاهده</a></td>
                             </tr>
                         @endforeach

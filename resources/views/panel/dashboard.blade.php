@@ -77,7 +77,7 @@
                                 </td>
                                 <td class="table-td text-xs">
                                     @if($p->expires_at)
-                                        {{ jdate($p->expires_at) }}
+                                        {{ fa_date($p->expires_at) }}
                                         <span class="text-slate-400">({{ fa(\App\Support\Persian::daysLeft($p->expires_at)) }} روز)</span>
                                     @else
                                         بدون انقضا

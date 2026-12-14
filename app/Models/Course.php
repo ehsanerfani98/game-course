@@ -57,6 +57,11 @@ class Course extends Model
         return $this->hasMany(AccessRequest::class);
     }
 
+    public function comments(): HasMany
+    {
+        return $this->hasMany(CourseComment::class);
+    }
+
     public function scopePublished(Builder $query): Builder
     {
         return $query->where('status', CourseStatus::Published->value);

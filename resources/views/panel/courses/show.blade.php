@@ -16,7 +16,7 @@
                 <div class="flex items-center gap-3">
                     @include('components.badge', ['color' => 'emerald', 'slot' => 'دسترسی فعال'])
                     <span class="text-sm text-slate-500 dark:text-slate-400">
-                        انقضا: <span class="font-bold text-slate-700 dark:text-slate-200">{{ $permission->expires_at ? jdate($permission->expires_at) : 'ندارد' }}</span>
+                        انقضا: <span class="font-bold text-slate-700 dark:text-slate-200">{{ $permission->expires_at ? fa_date($permission->expires_at) : 'ندارد' }}</span>
                         @if($permission->expires_at)
                             <span class="text-xs">({{ fa(\App\Support\Persian::daysLeft($permission->expires_at)) }} روز باقی‌مانده)</span>
                         @endif
@@ -32,11 +32,11 @@
         <div class="card mb-6 p-6 text-sm text-rose-500">دسترسی این دوره برای شما لغو شده است. برای اطلاعات بیشتر تیکت پشتیبانی ثبت کنید.</div>
     @elseif($permission && $permission->isExpired())
         <div class="card mb-6 p-6 text-sm text-amber-600 dark:text-amber-300">
-            دسترسی شما به این دوره در تاریخ <span class="font-bold">{{ jdate($permission->expires_at) }}</span> منقضی شده است. برای تمدید، تیکت پشتیبانی ثبت کنید.
+            دسترسی شما به این دوره در تاریخ <span class="font-bold">{{ fa_date($permission->expires_at) }}</span> منقضی شده است. برای تمدید، تیکت پشتیبانی ثبت کنید.
         </div>
     @elseif($request && $request->status->value === 'pending')
         <div class="card mb-6 p-6 text-sm text-amber-600 dark:text-amber-300">
-            درخواست فعال‌سازی شما در تاریخ {{ jdate($request->created_at) }} ثبت شده و در انتظار بررسی ادمین است.
+            درخواست فعال‌سازی شما در تاریخ {{ fa_date($request->created_at) }} ثبت شده و در انتظار بررسی ادمین است.
             @if($request->tracking_code)
                 <span class="block mt-1 text-xs">شماره پیگیری واریز: {{ fa($request->tracking_code) }}</span>
             @endif

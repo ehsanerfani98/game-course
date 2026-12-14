@@ -85,17 +85,7 @@
                         </div>
                         <div>
                             <label class="label-base">تصویر کنار هدر</label>
-                            @if($settings->home_hero_image)
-                                <div class="mb-2 flex items-center gap-3">
-                                    <img src="{{ asset('uploads/'.$settings->home_hero_image) }}" alt="تصویر فعلی" class="h-20 w-32 rounded-lg border border-slate-200 object-fill dark:border-white/10">
-                                    <label class="flex items-center gap-2 text-xs text-rose-500">
-                                        <input type="checkbox" name="remove_home_hero_image" value="1" class="h-4 w-4 rounded border-slate-300 text-danger-500 focus:ring-danger-400">
-                                        حذف تصویر
-                                    </label>
-                                </div>
-                            @endif
-                            <input type="file" name="home_hero_image" accept="image/png,image/jpeg,image/jpg,image/webp" class="input-base !py-2 file:ml-3 file:rounded-lg file:border-0 file:bg-primary-500/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary-600">
-                            <p class="mt-1 text-xs text-slate-400">JPG/PNG/WebP — حداکثر ۴ مگابایت؛ با جایگزینی، تصویر قبلی از هاست حذف می‌شود.</p>
+                            @include('partials.media-field', ['name' => 'home_hero_image', 'value' => old('home_hero_image', $settings->home_hero_image)])
                             @error('home_hero_image')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
                         </div>
                     </div>

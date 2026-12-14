@@ -78,7 +78,7 @@
                                 </td>
                                 <td class="table-td text-sm">{{ $p->course->title }}</td>
                                 <td class="table-td text-xs">
-                                    {{ $p->expires_at ? jdate($p->expires_at) : 'بدون انقضا' }}
+                                    {{ $p->expires_at ? fa_date($p->expires_at) : 'بدون انقضا' }}
                                     @if($p->expires_at)<span class="text-slate-400">({{ fa(\App\Support\Persian::daysLeft($p->expires_at)) }} روز)</span>@endif
                                 </td>
                                 <td class="table-td text-xs">{{ fa($p->used_downloads) }}/{{ $p->max_downloads ? fa($p->max_downloads) : '∞' }}</td>

@@ -112,6 +112,44 @@
         @endif
     </section>
 
+    <!-- آخرین مقالات بلاگ -->
+    @if($posts->isNotEmpty())
+        <section class="mx-auto max-w-7xl px-4 py-10">
+            <div class="mb-8 flex items-end justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold md:text-3xl">آخرین <span class="text-primary-500">مقالات بلاگ</span></h2>
+                    <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">ترفندها و آموزش‌های رایگان بازی‌سازی</p>
+                </div>
+                <a href="{{ route('blog.index') }}" class="btn-ghost !py-2">همه مقالات</a>
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($posts as $post)
+                    <article class="card group flex flex-col overflow-hidden transition hover:shadow-lg">
+                        <a href="{{ route('blog.show', $post) }}" class="relative block h-40 overflow-hidden {{ $post->cover_path ? '' : 'grid-bg' }}">
+                            @if($post->cover_path)
+                                <img src="{{ asset('uploads/'.$post->cover_path) }}" alt="{{ $post->title }}" class="h-full w-full object-fill transition duration-500 group-hover:scale-105">
+                            @else
+                                <span class="flex h-full w-full items-center justify-center text-primary-300">
+                                    <svg class="h-9 w-9" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5L17 3Z"/></svg>
+                                </span>
+                            @endif
+                        </a>
+                        <div class="flex flex-1 flex-col p-5">
+                            <div class="mb-2 text-xs text-slate-400">{{ $post->displayDate() }}</div>
+                            <h3 class="mb-2 text-base font-bold leading-7 text-slate-800 transition group-hover:text-primary-600 dark:text-slate-100 dark:group-hover:text-primary-300">
+                                <a href="{{ route('blog.show', $post) }}">{{ $post->title }}</a>
+                            </h3>
+                            <p class="flex-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
+                                {{ $post->subtitle ?: \Illuminate\Support\Str::limit(strip_tags($post->excerpt ?: $post->body ?: ''), 100) }}
+                            </p>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <!-- مراحل -->
     <section class="mx-auto max-w-7xl px-4 py-10">
         <div class="mb-8 text-center">

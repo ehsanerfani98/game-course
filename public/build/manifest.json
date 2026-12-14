@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-zkl-MlBc.css",
+    "file": "assets/app-DCau92yT.css",
     "name": "app",
     "names": [
       "app.css"
@@ -31,7 +31,7 @@
     "src": "resources/fonts/Vazirmatn-SemiBold.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CKS0csQE.js",
+    "file": "assets/app-DVWYURgB.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

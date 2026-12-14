@@ -19,8 +19,8 @@
                 @endif
             </div>
             <div class="mb-5 space-y-3 text-sm">
-                <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">عضویت</span><span class="font-semibold">{{ jdate($user->created_at) }}</span></div>
-                <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">آخرین ورود</span><span class="font-semibold">{{ $user->last_login_at ? jdatetime($user->last_login_at) : '—' }}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">عضویت</span><span class="font-semibold">{{ fa_date($user->created_at) }}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">آخرین ورود</span><span class="font-semibold">{{ $user->last_login_at ? fa_datetime($user->last_login_at) : '—' }}</span></div>
                 <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">تیکت‌ها</span><a href="{{ route('admin.tickets.index') }}" class="font-semibold text-primary-500 hover:underline">{{ fa($user->tickets_count) }}</a></div>
             </div>
 
@@ -133,7 +133,7 @@
                                     @endif
                                 </td>
                                 <td class="table-td text-xs">
-                                    {{ $p->expires_at ? jdate($p->expires_at) : 'بدون انقضا' }}
+                                    {{ $p->expires_at ? fa_date($p->expires_at) : 'بدون انقضا' }}
                                     @if($p->expires_at)<span class="text-slate-400">({{ fa(\App\Support\Persian::daysLeft($p->expires_at)) }} روز)</span>@endif
                                 </td>
                                 <td class="table-td text-xs">{{ fa($p->used_downloads) }}/{{ $p->max_downloads ? fa($p->max_downloads) : '∞' }}</td>
@@ -203,7 +203,7 @@
                                     @endif
                                 </td>
                                 <td class="table-td text-xs" dir="ltr">{{ $r->tracking_code ?: '—' }}</td>
-                                <td class="table-td text-xs">{{ jdate($r->created_at) }}</td>
+                                <td class="table-td text-xs">{{ fa_date($r->created_at) }}</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -53,5 +53,12 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(10)->by('verify:'.$mobile),
             ];
         });
+
+        // ثبت نظر روی دوره: حداکثر ۵ نظر در دقیقه به ازای هر کاربر
+        RateLimiter::for('comments', function (Request $request) {
+            return [
+                Limit::perMinute(5)->by('comment:'.($request->user()?->id ?? $request->ip())),
+            ];
+        });
     }
 }
