@@ -21,11 +21,14 @@ class AttachmentController extends Controller
             403
         );
 
-        abort_if(! $message->attachment_path, 404, 'پیوستی برای این پیام ثبت نشده است.');
+        abort_if(! $message->attachment_path || str_contains($message->attachment_path, '..'), 404, 'پیوستی برای این پیام ثبت نشده است.');
 
         abort_unless(Storage::disk('local')->exists($message->attachment_path), 404, 'فایل یافت نشد.');
 
-        return Storage::disk('local')->response($message->attachment_path);
+        return Storage::disk('local')->response($message->attachment_path, null, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store, no-cache, must-revalidate',
+        ]);
     }
 
     /** رسید واریز — فقط ادمین */
@@ -33,10 +36,13 @@ class AttachmentController extends Controller
     {
         abort_unless($request->user()->isAdmin(), 403);
 
-        abort_if(! $accessRequest->receipt_path, 404, 'رسیدی برای این درخواست ثبت نشده است.');
+        abort_if(! $accessRequest->receipt_path || str_contains($accessRequest->receipt_path, '..'), 404, 'رسیدی برای این درخواست ثبت نشده است.');
 
         abort_unless(Storage::disk('local')->exists($accessRequest->receipt_path), 404, 'فایل یافت نشد.');
 
-        return Storage::disk('local')->response($accessRequest->receipt_path);
+        return Storage::disk('local')->response($accessRequest->receipt_path, null, [
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store, no-cache, must-revalidate',
+        ]);
     }
 }

@@ -5,13 +5,17 @@ namespace App\Http\Controllers;
 use App\Enums\CommentStatus;
 use App\Models\Course;
 use App\Models\CourseComment;
+use App\Settings\SiteSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use RalphJSmit\Laravel\SEO\Schema\BreadcrumbListSchema;
+use RalphJSmit\Laravel\SEO\SchemaCollection;
+use RalphJSmit\Laravel\SEO\Support\SEOData;
 
 class CoursePublicController extends Controller
 {
-    public function index(): View
+    public function index(SiteSettings $settings): View
     {
         $courses = Course::published()
             ->withCount('files')
@@ -20,14 +24,44 @@ class CoursePublicController extends Controller
             ->paginate(8)
             ->withQueryString();
 
-        return view('courses.index', compact('courses'));
+        $siteName = $settings->site_name ?: config('app.name');
+        $indexUrl = route('courses.index');
+        $description = "فهرست کامل دوره‌های آموزش بازی‌سازی در {$siteName} با سرفصل‌های پروژه‌محور و دسترسی کامل به فایل‌های آموزشی";
+
+        $schema = SchemaCollection::initialize()
+            ->addBreadcrumbs(fn (BreadcrumbListSchema $breadcrumbs): BreadcrumbListSchema => $breadcrumbs->prependBreadcrumbs([
+                'خانه' => route('home'),
+            ]))
+            ->add(fn (): array => [
+                '@context' => 'https://schema.org',
+                '@type' => 'CollectionPage',
+                'name' => 'دوره‌های آموزشی',
+                'url' => $indexUrl,
+                'description' => $description,
+                'inLanguage' => 'fa-IR',
+            ]);
+
+        $SEOData = new SEOData(
+            title: 'دوره‌های آموزشی',
+            description: $description,
+            author: $siteName,
+            image: $settings->home_hero_image ? 'uploads/'.ltrim($settings->home_hero_image, '/') : null,
+            url: $indexUrl,
+            schema: $schema,
+            type: 'website',
+            site_name: $siteName,
+            locale: 'fa_IR',
+            canonical_url: $indexUrl,
+        );
+
+        return view('courses.index', compact('courses', 'SEOData'));
     }
 
     public function show(Course $course): View
     {
         abort_unless($course->status->value === 'published', 404);
 
-        $course->loadCount('files');
+        $course->loadCount('files')->load('seo');
 
         $permission = null;
         $latestRequest = null;
@@ -37,8 +71,9 @@ class CoursePublicController extends Controller
             $latestRequest = auth()->user()->accessRequests()->where('course_id', $course->id)->latest()->first();
         }
 
-        // نظرهای تأییدشده + نظرهای خود کاربر (در انتظار تأیید) — پاسخ‌ها یک‌سطح داخل
+        // نظرهای تأییدشده + نظرهای خود کاربر (فقط برای همین دوره)
         $commentsQuery = CourseComment::query()
+            ->where('course_id', $course->id)
             ->whereNull('parent_id')
             ->where(function ($query) {
                 $query->where('status', CommentStatus::Approved->value)
@@ -60,7 +95,6 @@ class CoursePublicController extends Controller
 
         $comments = (clone $commentsQuery)->orderByDesc('created_at')->paginate(10)->withQueryString();
 
-        // برای شماره‌گذاری پیوسته صفحه‌بندی: هر نظر شماره کل تأییدشده‌ها را دارد
         $approvedTotal = CourseComment::whereNull('parent_id')
             ->where('course_id', $course->id)
             ->where('status', CommentStatus::Approved->value)
@@ -85,7 +119,6 @@ class CoursePublicController extends Controller
         $parentId = null;
 
         if ($request->filled('parent_id')) {
-            // پاسخ کاربر فقط به یکی از نظرهای تأییدشده همین دوره ممکن است
             $parentId = CourseComment::approved()
                 ->where('course_id', $course->id)
                 ->whereNull('parent_id')

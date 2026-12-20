@@ -6,6 +6,7 @@ use App\Models\CourseFile;
 use App\Models\DownloadPermission;
 use App\Services\DownloadService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class DownloadController extends Controller
@@ -32,7 +33,6 @@ class DownloadController extends Controller
         }
 
         if (! $this->downloads->consume($permission, $file, $request)) {
-            // بین صدور لینک و کلیک، مجوز باطل/منقضی شده یا سهمیه همین فایل تمام شده است
             $permission->refresh();
 
             return response()->view('errors.download-denied', [
@@ -46,15 +46,22 @@ class DownloadController extends Controller
         }
 
         if ($file->isLocal() && $file->file_path) {
-            abort_unless(\Illuminate\Support\Facades\Storage::disk('local')->exists($file->file_path), 404, 'فایل روی سرور یافت نشد.');
+            abort_if(str_contains($file->file_path, '..'), 404, 'مسیر فایل نامعتبر است.');
+            abort_unless(Storage::disk('local')->exists($file->file_path), 404, 'فایل روی سرور یافت نشد.');
 
-            return \Illuminate\Support\Facades\Storage::disk('local')->download(
+            return Storage::disk('local')->download(
                 $file->file_path,
-                $file->original_name ?: basename($file->file_path)
+                $file->original_name ?: basename($file->file_path),
+                [
+                    'X-Content-Type-Options' => 'nosniff',
+                    'Cache-Control' => 'private, no-store, no-cache, must-revalidate',
+                ]
             );
         }
 
         if ($file->external_url) {
+            abort_unless((bool) preg_match('#^https?://#i', $file->external_url), 400, 'آدرس لینک خارجی نامعتبر است.');
+
             return redirect()->away($file->external_url);
         }
 

@@ -20,6 +20,13 @@ use Illuminate\View\View;
  */
 class MediaController extends Controller
 {
+    /**
+     * پسوندهای امن مجاز در کتابخانه رسانه (بدون فایل‌های اجرایی یا HTML/SVG).
+     */
+    private const SAFE_MEDIA_MIMES = 'jpg,jpeg,png,gif,webp,pdf,zip,rar,7z,txt,mp4,webm,mp3,wav,ogg,doc,docx,xls,xlsx,ppt,pptx';
+
+    private const SAFE_IMAGE_MIMES = 'jpg,jpeg,png,gif,webp';
+
     public function index(Request $request): View
     {
         $q = trim((string) $request->query('q'));
@@ -39,17 +46,17 @@ class MediaController extends Controller
     /** آپلود چندتایی از صفحه رسانه */
     public function store(Request $request): RedirectResponse
     {
-        $saved = $this->handleUploads($request, imagesOnly: false);
+        $this->handleUploads($request, imagesOnly: false);
 
         return back()->with('status', 'فایل‌ها به رسانه اضافه شدند.');
     }
 
-    /** آپلود از داخل ادیتور متن (خروجی JSON برای درج خودکار تصویر) */
+    /** آپلود از داخل ادیتور متن (خروجی JSON با مسیر نسبی برای جلوگیری از ذخیره دامنه localhost) */
     public function upload(Request $request): JsonResponse
     {
         $saved = $this->handleUploads($request, imagesOnly: true);
 
-        $urls = $saved->map(fn (Media $media) => asset('uploads/'.$media->path))->values()->all();
+        $urls = $saved->map(fn (Media $media) => '/uploads/'.ltrim($media->path, '/'))->values()->all();
 
         return response()->json([
             'url' => $urls[0] ?? null,
@@ -74,7 +81,7 @@ class MediaController extends Controller
         return response()->json([
             'data' => $media->getCollection()->map(fn (Media $item) => [
                 'id' => $item->id,
-                'url' => asset('uploads/'.$item->path),
+                'url' => '/uploads/'.ltrim($item->path, '/'),
                 'name' => $item->original_name,
                 'width' => $item->width,
                 'height' => $item->height,
@@ -101,26 +108,21 @@ class MediaController extends Controller
 
     /**
      * اعتبارسنجی و ذخیره فایل‌های آپلودشده + ثبت در جدول رسانه
-     *
-     * کلیدهای پذیرفته‌شده:
-     *  - files  : ادیتور Jodit فایل‌ها را با کلید files[0]، files[1] و... می‌فرستد
-     *  - file   : فرم بخش رسانه (file[]) و آپلودهای تکی
-     *  - upload : کلید رایج در برخی ادیتورها
      */
     private function handleUploads(Request $request, bool $imagesOnly = false): Collection
     {
         $rules = $imagesOnly
-            ? ['file', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:10240']
-            : ['file', 'max:10240'];
+            ? ['file', 'image', 'mimes:'.self::SAFE_IMAGE_MIMES, 'max:10240']
+            : ['file', 'mimes:'.self::SAFE_MEDIA_MIMES, 'max:10240'];
 
         $messages = [
             'files.*.image' => 'فایل انتخاب‌شده تصویر نیست.',
-            'files.*.mimes' => 'فرمت تصویر باید JPG، PNG، GIF یا WebP باشد.',
+            'files.*.mimes' => $imagesOnly
+                ? 'فرمت تصویر باید JPG، PNG، GIF یا WebP باشد.'
+                : 'فرمت فایل مجاز نیست. فرمت‌های مجاز: تصویر، PDF، آرشیو، صوت، ویدیو و فایل‌های آفیس.',
             'files.*.max' => 'حجم هر فایل حداکثر ۱۰ مگابایت است.',
         ];
 
-        // همه شکل‌های ممکن را به آرایه UploadedFile تبدیل می‌کنیم
-        // (تک‌فایل، آرایه file[] و آرایه files[0]، files[1] ادیتور)
         $incoming = [];
 
         foreach (['files', 'file', 'upload'] as $key) {
@@ -143,11 +145,19 @@ class MediaController extends Controller
             throw ValidationException::withMessages(['file' => 'فایلی برای آپلود انتخاب نشده است.']);
         }
 
-        // فایل‌هایی که PHP آن‌ها را قبول نکرده (مثلاً بزرگ‌تر از حد مجاز سرور)
         $valid = array_values(array_filter($instances, fn (UploadedFile $f) => $f->isValid()));
 
         if ($valid === []) {
             throw ValidationException::withMessages(['file' => 'آپلود فایل ناموفق بود؛ حجم فایل بیش از حد مجاز سرور است.']);
+        }
+
+        // رد کردن صریح فایل‌هایی با پسوندهای اجرایی یا HTML/SVG حتی اگر MIME جعلی داشته باشند
+        $blockedExtensions = ['php', 'phtml', 'phar', 'php3', 'php4', 'php5', 'php7', 'php8', 'html', 'htm', 'xhtml', 'svg', 'svgz', 'js', 'mjs', 'exe', 'sh', 'bat', 'cmd', 'htaccess', 'htpasswd'];
+        foreach ($valid as $uploadedFile) {
+            $ext = strtolower($uploadedFile->getClientOriginalExtension());
+            if (in_array($ext, $blockedExtensions, true)) {
+                throw ValidationException::withMessages(['file' => 'آپلود این نوع فایل به دلایل امنیتی مجاز نیست.']);
+            }
         }
 
         Validator::make(

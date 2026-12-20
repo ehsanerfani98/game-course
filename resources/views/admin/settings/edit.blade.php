@@ -29,7 +29,7 @@
                     </div>
                     <div>
                         <label class="label-base">متن صفحه «درباره ما»</label>
-                        <textarea name="about_text" rows="8" data-editor data-editor-upload="{{ route('admin.media.upload') }}" data-editor-media="{{ route('admin.media.list') }}" class="input-base" placeholder="معرفی کامل سایت...">{{ old('about_text', $settings->about_text) }}</textarea>
+                        <textarea name="about_text" rows="8" data-editor data-editor-upload="{{ route('admin.media.upload', [], false) }}" data-editor-media="{{ route('admin.media.list', [], false) }}" class="input-base" placeholder="معرفی کامل سایت...">{{ old('about_text', \App\Support\HtmlSanitizer::clean($settings->about_text)) }}</textarea>
                         <p class="mt-1 text-xs text-slate-400">ادیتور متن فعال است؛ تصویر هم می‌توانید از داخل خود ادیتور بارگذاری کنید.</p>
                     </div>
                     <div class="grid grid-cols-2 gap-4">

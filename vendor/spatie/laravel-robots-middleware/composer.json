@@ -1,0 +1,44 @@
+{
+    "name": "spatie/laravel-robots-middleware",
+    "description": "Add an `all` or `none` robots header to your requests via a middleware in Laravel",
+    "keywords": [
+        "robots",
+        "spatie",
+        "seo",
+        "index",
+        "robots"
+    ],
+    "homepage": "https://github.com/spatie/laravel-robots-middleware",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Sebastian De Deyne",
+            "email": "sebastian@spatie.be",
+            "homepage": "https://spatie.be",
+            "role": "Developer"
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "require": {
+        "php": "^8.2",
+        "illuminate/http": "^10|^11.0|^12.0|^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^9.4|^10.5|^11.5.3|^12.5.12"
+    },
+    "autoload": {
+        "psr-4": {
+            "Spatie\\RobotsMiddleware\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Spatie\\RobotsMiddleware\\Test\\": "tests"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

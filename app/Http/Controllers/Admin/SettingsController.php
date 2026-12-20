@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
 use App\Settings\SiteSettings;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -19,6 +21,10 @@ class SettingsController extends Controller
 
     public function update(Request $request, SiteSettings $settings): RedirectResponse
     {
+        $heroImageRule = $request->hasFile('home_hero_image')
+            ? ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:4096']
+            : ['nullable', 'string', 'max:255'];
+
         $rules = [
             'site_name' => ['required', 'string', 'max:100'],
             'site_tagline' => ['nullable', 'string', 'max:200'],
@@ -39,7 +45,7 @@ class SettingsController extends Controller
 
             'home_hero_title' => ['nullable', 'string', 'max:200'],
             'home_hero_subtitle' => ['nullable', 'string', 'max:400'],
-            'home_hero_image' => ['nullable'],
+            'home_hero_image' => $heroImageRule,
             'remove_home_hero_image' => ['nullable', 'boolean'],
 
             'home_features_title' => ['nullable', 'string', 'max:150'],
@@ -70,25 +76,26 @@ class SettingsController extends Controller
         $messages = [
             'site_name.required' => 'نام سایت الزامی است.',
             '*.required' => 'این فیلد الزامی است.',
+            'home_hero_image.image' => 'تصویر هیرو باید یک فایل تصویری معتبر باشد.',
+            'home_hero_image.mimes' => 'فرمت تصویر هیرو باید JPG، PNG، GIF یا WebP باشد.',
             'home_hero_image.string' => 'تصویر هیرو نامعتبر است.',
-            'home_hero_image.max' => 'مسیر تصویر هیرو بیش از حد طولانی است.',
+            'home_hero_image.max' => 'حجم یا مسیر تصویر هیرو بیش از حد مجاز است.',
         ];
 
         $data = $request->validate($rules, $messages);
 
-        // فیلدهای خالی بعد از ConvertEmptyStringsToNull به null تبدیل می‌شوند؛ چون
-        // پراپرتی‌های تنظیمات از نوع string غیرقابل‌نال هستند، قبل از fill به '' تبدیل می‌کنیم
-        // تا خطای «Cannot assign null to property ... of type string» رخ ندهد.
         $data = array_map(static fn ($value) => $value === null ? '' : $value, $data);
 
-        // حذف تصویر هیرو در صورت درخواست مدیر (فایل کتابخانه رسانه فقط از بخش رسانه حذف می‌شود)
+        // پاک‌سازی HTML متن درباره ما برای جلوگیری از XSS و حذف آدرس‌های localhost
+        if (isset($data['about_text']) && is_string($data['about_text'])) {
+            $data['about_text'] = HtmlSanitizer::clean($data['about_text']);
+        }
+
         if ($request->boolean('remove_home_hero_image')) {
             $this->deleteLegacyHeroFile($settings->home_hero_image);
             $settings->home_hero_image = null;
         }
 
-        // جایگزینی تصویر هیرو: اول فایل آپلودی، سپس تصویر انتخاب‌شده از مدیا پیکر
-        // (hidden input خالی یعنی تصویر حذف شده است)
         if ($request->hasFile('home_hero_image')) {
             $this->deleteLegacyHeroFile($settings->home_hero_image);
 
@@ -109,13 +116,11 @@ class SettingsController extends Controller
         $this->ensureSettingsRowsExist($settings);
 
         $settings->fill($data)->save();
+        Cache::forget('seo.sitemap.xml');
 
         return back()->with('status', 'تنظیمات با موفقیت ذخیره شد.');
     }
 
-    /**
-     * حذف فایل تصویر هیرو قدیمی از هاست؛ فایل‌های کتابخانه رسانه فقط از خود بخش رسانه حذف می‌شوند
-     */
     private function deleteLegacyHeroFile(?string $path): void
     {
         if ($path && ! Media::isLibraryPath($path)) {
@@ -123,10 +128,6 @@ class SettingsController extends Controller
         }
     }
 
-    /**
-     * اعتبارسنجی مسیر تصویر هیرو انتخاب‌شده از مدیا پیکر
-     * فقط مسیر کتابخانه رسانه یا فایل‌های قدیمی site/ پذیرفته می‌شود.
-     */
     private function resolveMediaImagePath(mixed $path): ?string
     {
         if (! is_string($path) || $path === '' || str_contains($path, '..')) {
@@ -144,11 +145,6 @@ class SettingsController extends Controller
         return null;
     }
 
-    /**
-     * اسپتی ستینگ‌ها اجازه ذخیره نمی‌دهد اگر سطری در جدول settings برای یک پراپرتی
-     * وجود نداشته باشد (مثلاً نصب تازه یا پراپرتی جدید اضافه‌شده به کلاس). اینجا
-     * سطرهای جاافتاده با مقدار پیش‌فرض کلاس ساخته می‌شوند تا ذخیره همیشه کار کند.
-     */
     private function ensureSettingsRowsExist(SiteSettings $settings): void
     {
         $repository = $settings->getRepository();
@@ -164,7 +160,6 @@ class SettingsController extends Controller
         }
 
         if ($created) {
-            // بارگذاری مجدد تا همه پراپرتی‌ها از دیتابیس خوانده شوند
             $settings->refresh();
         }
     }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AboutController;
 use App\Http\Controllers\Admin\AccessRequestController;
 use App\Http\Controllers\Admin\BlogPostController;
 use App\Http\Controllers\Admin\CommentController;
@@ -22,7 +23,18 @@ use App\Http\Controllers\Panel\DashboardController as PanelDashboardController;
 use App\Http\Controllers\Panel\MyCourseController;
 use App\Http\Controllers\Panel\ProfileController;
 use App\Http\Controllers\Panel\TicketController as PanelTicketController;
+use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| سئو: نقشه سایت، ربات‌ها و فیدهای Atom
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
+Route::feeds();
 
 /*
 |--------------------------------------------------------------------------
@@ -31,7 +43,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/about', [\App\Http\Controllers\AboutController::class, 'index'])->name('about');
+Route::get('/about', [AboutController::class, 'index'])->name('about');
 Route::get('/courses', [CoursePublicController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course:slug}', [CoursePublicController::class, 'show'])->name('courses.show');
 Route::post('/courses/{course:slug}/comments', [CoursePublicController::class, 'storeComment'])
@@ -97,17 +109,25 @@ Route::middleware('auth')->prefix('panel')->group(function () {
 
     Route::get('/courses', [MyCourseController::class, 'index'])->name('panel.courses.index');
     Route::get('/courses/{course:slug}', [MyCourseController::class, 'show'])->name('panel.courses.show');
-    Route::post('/courses/{course:slug}/request', [MyCourseController::class, 'requestAccess'])->name('panel.courses.request');
-    Route::post('/files/{file}/link', [MyCourseController::class, 'fileLink'])->name('panel.files.link');
+    Route::post('/courses/{course:slug}/request', [MyCourseController::class, 'requestAccess'])
+        ->middleware('throttle:access-requests')
+        ->name('panel.courses.request');
+    Route::post('/files/{file}/link', [MyCourseController::class, 'fileLink'])
+        ->middleware('throttle:download-links')
+        ->name('panel.files.link');
 
     // نظرات من (دوره‌ها)
     Route::get('/comments', [PanelCommentController::class, 'index'])->name('panel.comments.index');
     Route::delete('/comments', [PanelCommentController::class, 'destroy'])->name('panel.comments.destroy');
 
     Route::get('/tickets', [PanelTicketController::class, 'index'])->name('panel.tickets.index');
-    Route::post('/tickets', [PanelTicketController::class, 'store'])->name('panel.tickets.store');
+    Route::post('/tickets', [PanelTicketController::class, 'store'])
+        ->middleware('throttle:tickets')
+        ->name('panel.tickets.store');
     Route::get('/tickets/{ticket}', [PanelTicketController::class, 'show'])->name('panel.tickets.show');
-    Route::post('/tickets/{ticket}/reply', [PanelTicketController::class, 'reply'])->name('panel.tickets.reply');
+    Route::post('/tickets/{ticket}/reply', [PanelTicketController::class, 'reply'])
+        ->middleware('throttle:tickets')
+        ->name('panel.tickets.reply');
     Route::post('/tickets/{ticket}/close', [PanelTicketController::class, 'close'])->name('panel.tickets.close');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('panel.profile.edit');

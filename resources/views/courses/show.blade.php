@@ -1,6 +1,9 @@
 @extends('layouts.public')
 
 @section('title', $course->title)
+@section('seo')
+    {!! seo()->for($course) !!}
+@endsection
 
 @section('content')
     <section class="relative overflow-hidden border-b border-slate-200/70 dark:border-white/5">
@@ -45,7 +48,7 @@
                     <h2 class="mb-4 text-lg font-bold">درباره این دوره</h2>
                     @if($course->description && str_contains($course->description, '<'))
                         {{-- خروجی ادیتور متن (HTML) --}}
-                        <div class="rich-text">{!! $course->description !!}</div>
+                        <div class="rich-text">{!! \App\Support\HtmlSanitizer::clean($course->description) !!}</div>
                     @else
                         <div class="whitespace-pre-line text-sm leading-8 text-slate-600 dark:text-slate-300">{{ $course->description ?: 'توضیحاتی برای این دوره ثبت نشده است.' }}</div>
                     @endif

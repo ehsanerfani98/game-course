@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-default-theme="{{ $settings->default_theme ?? 'light' }}">
+<html lang="fa-IR" dir="rtl" data-default-theme="{{ $settings->default_theme ?? 'light' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="{{ $settings->site_tagline }}">
-    <title>@yield('title', 'خانه') | {{ $settings->site_name }}</title>
+    <meta name="theme-color" content="#10b981">
+    @hasSection('seo')
+        @yield('seo')
+    @else
+        {!! seo($SEOData ?? null) !!}
+    @endif
+    @include('feed::links')
     <script>
         (function () {
             // تم ذخیره‌شده کاربر، در غیر این صورت تم پیش‌فرض از تنظیمات پنل مدیریت
@@ -30,14 +35,11 @@
     <header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-white/10 dark:bg-night/80">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2">
-                <svg class="h-9 w-9 text-primary-500" viewBox="0 0 48 48" fill="currentColor"><path d="M24 6 2 16l22 10 22-10L24 6Z"/><path d="M11 21.5v9.3c0 1.6.9 3 2.3 3.9 3 1.9 6.9 3.3 10.7 3.3s7.7-1.4 10.7-3.3c1.4-.9 2.3-2.3 2.3-3.9v-9.3L24 28.5 11 21.5Z" opacity=".85"/><path d="M43 17v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
-                <span class="text-lg font-extrabold tracking-tight">{!! str_replace('آکادمی', "<span class='text-primary-500'>آکادمی</span>", $settings->site_name) !!}</span>
+                <svg class="h-9 w-9 text-primary-500" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M24 6 2 16l22 10 22-10L24 6Z"/><path d="M11 21.5v9.3c0 1.6.9 3 2.3 3.9 3 1.9 6.9 3.3 10.7 3.3s7.7-1.4 10.7-3.3c1.4-.9 2.3-2.3 2.3-3.9v-9.3L24 28.5 11 21.5Z" opacity=".85"/><path d="M43 17v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+                <span class="text-lg font-extrabold tracking-tight">{!! str_replace('آکادمی', "<span class='text-primary-500'>آکادمی</span>", e($settings->site_name)) !!}</span>
             </a>
 
-            <nav class="hidden items-center gap-1 md:flex">
-                {{--
-                    Navigation links
-                --}}
+            <nav class="hidden items-center gap-1 md:flex" aria-label="منوی اصلی">
                 <a href="{{ route('home') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-white/5 dark:hover:text-primary-300 {{ request()->routeIs('home') ? 'bg-primary-50 text-primary-700 dark:bg-white/5 dark:text-primary-300' : 'text-slate-600 dark:text-slate-300' }}">خانه</a>
                 <a href="{{ route('courses.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-white/5 dark:hover:text-primary-300 {{ request()->routeIs('courses.*') ? 'bg-primary-50 text-primary-700 dark:bg-white/5 dark:text-primary-300' : 'text-slate-600 dark:text-slate-300' }}">دوره‌ها</a>
                 <a href="{{ route('blog.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-primary-50 hover:text-primary-700 dark:hover:bg-white/5 dark:hover:text-primary-300 {{ request()->routeIs('blog.*') ? 'bg-primary-50 text-primary-700 dark:bg-white/5 dark:text-primary-300' : 'text-slate-600 dark:text-slate-300' }}">بلاگ</a>
@@ -76,7 +78,7 @@
         <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 md:grid-cols-4">
             <div class="md:col-span-2">
                 <div class="mb-3 flex items-center gap-2">
-                    <svg class="h-8 w-8 text-primary-400" viewBox="0 0 48 48" fill="currentColor"><path d="M24 6 2 16l22 10 22-10L24 6Z"/><path d="M11 21.5v9.3c0 1.6.9 3 2.3 3.9 3 1.9 6.9 3.3 10.7 3.3s7.7-1.4 10.7-3.3c1.4-.9 2.3-2.3 2.3-3.9v-9.3L24 28.5 11 21.5Z" opacity=".85"/><path d="M43 17v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+                    <svg class="h-8 w-8 text-primary-400" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><path d="M24 6 2 16l22 10 22-10L24 6Z"/><path d="M11 21.5v9.3c0 1.6.9 3 2.3 3.9 3 1.9 6.9 3.3 10.7 3.3s7.7-1.4 10.7-3.3c1.4-.9 2.3-2.3 2.3-3.9v-9.3L24 28.5 11 21.5Z" opacity=".85"/><path d="M43 17v10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
                     <span class="text-base font-extrabold text-white">{{ $settings->site_name }}</span>
                 </div>
                 <p class="max-w-md text-sm leading-7 text-slate-400">{{ $settings->site_tagline }} — آموزش ساخت بازی با فایل‌های اختصاصی، مجوز دانلود امن و پشتیبانی واقعی.</p>
@@ -87,6 +89,7 @@
                     <li><a class="transition hover:text-primary-400" href="{{ route('courses.index') }}">همه دوره‌ها</a></li>
                     <li><a class="transition hover:text-primary-400" href="{{ route('blog.index') }}">بلاگ آموزشی</a></li>
                     <li><a class="transition hover:text-primary-400" href="{{ route('about') }}">درباره ما</a></li>
+                    <li><a class="transition hover:text-primary-400" href="{{ route('seo.sitemap') }}">نقشه سایت (Sitemap)</a></li>
                     @auth
                         <li><a class="transition hover:text-primary-400" href="{{ route('panel.tickets.index') }}">پشتیبانی و تیکت</a></li>
                     @endauth

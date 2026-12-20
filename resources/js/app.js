@@ -581,11 +581,22 @@ $('[data-editor]').each(function () {
     const uploadUrl = $textarea.data('editor-upload') || '';
     const listUrl = $textarea.data('editor-media') || '';
 
+    // تبدیل خودکار آدرس‌های localhost ذخیره‌شده به مسیر نسبی برای جلوگیری از درخواست مجوز شبکه محلی در مرورگر
+    const rawHtml = $textarea.val();
+    if (typeof rawHtml === 'string' && rawHtml.length > 0) {
+        $textarea.val(
+            rawHtml.replace(/https?:\/\/(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(?::\d+)?(\/uploads\/[^\s"'<>)]+)/gi, '$1')
+        );
+    }
+
     const editor = Jodit.make(this, {
         language: 'fa',
         rtl: true,
         height: 320,
         maxWidth: '100%',
+        sourceEditor: 'area',
+        beautifyHTML: false,
+        useSearch: false,
         saveHTMLInFile: false,
         enableDragAndDropFileToEditor: true,
         imageDefaultWidth: 0,

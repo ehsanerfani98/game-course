@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Http\Controllers\Controller;
 use App\Enums\UserRole;
+use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\User;
 use App\Services\DownloadService;
@@ -54,6 +54,11 @@ class UserController extends Controller
     /** ویرایش اطلاعات کاربر در پنل مدیریت */
     public function update(Request $request, User $user): RedirectResponse
     {
+        // نرمال‌سازی شماره موبایل پیش از بررسی یکتایی تا شماره‌های معادل تکراری نشوند
+        if ($request->filled('mobile')) {
+            $request->merge(['mobile' => Persian::normalizeMobile((string) $request->input('mobile'))]);
+        }
+
         $data = $request->validate([
             'name' => ['nullable', 'string', 'max:100'],
             'email' => ['nullable', 'email', 'max:191', 'unique:users,email,'.$user->id],
@@ -66,11 +71,13 @@ class UserController extends Controller
             'email.email' => 'ایمیل واردشده معتبر نیست.',
         ]);
 
-        // نرمال‌سازی شماره موبایل
-        $data['mobile'] = Persian::normalizeMobile($data['mobile']);
-
         if (! Persian::isValidMobile($data['mobile'])) {
             return back()->withErrors(['mobile' => 'شماره موبایل معتبر نیست. فرمت صحیح: 09xxxxxxxxx'])->withInput();
+        }
+
+        // جلوگیری از حذف دسترسی مدیریت از حساب خود ادمین
+        if ($user->id === $request->user()->id && $data['role'] !== UserRole::Admin->value) {
+            return back()->withErrors(['role' => 'امکان کاهش نقش حساب مدیریت خودتان وجود ندارد.'])->withInput();
         }
 
         $data['name'] = $data['name'] ?? null;

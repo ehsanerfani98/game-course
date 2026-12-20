@@ -72,9 +72,44 @@
 
             <div class="md:col-span-2">
                 <label class="label-base">توضیحات کامل</label>
-                <textarea name="description" rows="10" data-editor data-editor-upload="{{ route('admin.media.upload') }}" data-editor-media="{{ route('admin.media.list') }}" class="input-base" placeholder="شرح دوره، سرفصل‌ها، پیش‌نیازها...">{{ old('description', $course->description ?? '') }}</textarea>
+                <textarea name="description" rows="10" data-editor data-editor-upload="{{ route('admin.media.upload', [], false) }}" data-editor-media="{{ route('admin.media.list', [], false) }}" class="input-base" placeholder="شرح دوره، سرفصل‌ها، پیش‌نیازها...">{{ old('description', \App\Support\HtmlSanitizer::clean($course->description ?? '')) }}</textarea>
                 <p class="mt-1 text-xs text-slate-400">ادیتور متن فعال است؛ تصویر را می‌توانید از رسانه‌ها انتخاب کنید یا مستقیم آپلود کنید (آپلودها در بخش رسانه ثبت می‌شوند).</p>
                 @error('description')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+            </div>
+
+            <!-- تنظیمات سئو اختصاصی دوره -->
+            <div class="md:col-span-2 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-5 dark:border-white/10 dark:bg-white/5">
+                <h4 class="mb-1 text-sm font-bold">تنظیمات سئو (اختیاری)</h4>
+                <p class="mb-4 text-xs text-slate-400">در صورت خالی گذاشتن هر فیلد، به‌صورت هوشمند از عنوان، زیرعنوان و توضیحات دوره تولید می‌شود.</p>
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div>
+                        <label class="label-base">عنوان سئو (SEO Title)</label>
+                        <input type="text" name="seo_title" maxlength="160" class="input-base" value="{{ old('seo_title', $course->seo?->title ?? '') }}" placeholder="حداکثر ۶۰ کاراکتر پیشنهادی">
+                        @error('seo_title')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                    </div>
+                    <div>
+                        <label class="label-base">دستور ربات‌ها (Robots)</label>
+                        @php($currentRobots = old('seo_robots', $course->seo?->robots ?? ''))
+                        <select name="seo_robots" class="input-base" dir="ltr">
+                            <option value="">پیش‌فرض سایت (index, follow)</option>
+                            <option value="index, follow" {{ $currentRobots === 'index, follow' ? 'selected' : '' }}>index, follow</option>
+                            <option value="noindex, nofollow" {{ $currentRobots === 'noindex, nofollow' ? 'selected' : '' }}>noindex, nofollow</option>
+                            <option value="noindex, follow" {{ $currentRobots === 'noindex, follow' ? 'selected' : '' }}>noindex, follow</option>
+                            <option value="index, nofollow" {{ $currentRobots === 'index, nofollow' ? 'selected' : '' }}>index, nofollow</option>
+                        </select>
+                        @error('seo_robots')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="label-base">توضیحات متا (Meta Description)</label>
+                        <textarea name="seo_description" rows="2" maxlength="320" class="input-base" placeholder="توضیح کوتاه و جذاب برای نمایش در نتایج گوگل (حداکثر ۱۶۰ کاراکتر پیشنهادی)">{{ old('seo_description', $course->seo?->description ?? '') }}</textarea>
+                        @error('seo_description')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="label-base">آدرس کانونیکال (Canonical URL)</label>
+                        <input type="url" name="seo_canonical_url" dir="ltr" maxlength="500" class="input-base" value="{{ old('seo_canonical_url', $course->seo?->canonical_url ?? '') }}" placeholder="https://example.com/courses/...">
+                        @error('seo_canonical_url')<p class="mt-1 text-xs text-rose-500">{{ $message }}</p>@enderror
+                    </div>
+                </div>
             </div>
         </div>
 

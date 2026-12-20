@@ -16,7 +16,7 @@
         <div class="card p-8">
             @if($settings->about_text && str_contains($settings->about_text, '<'))
                 {{-- خروجی ادیتور متن --}}
-                <div class="rich-text">{!! $settings->about_text !!}</div>
+                <div class="rich-text">{!! \App\Support\HtmlSanitizer::clean($settings->about_text) !!}</div>
             @else
                 <div class="whitespace-pre-line text-sm leading-8 text-slate-600 dark:text-slate-300">
                     {{ $settings->about_text ?: 'ما یک آکادمی آنلاین آموزش بازی‌سازی هستیم؛ مسیری که از صفر تا ساخت بازی واقعی را با دوره‌های پروژه‌محور، فایل‌های کامل و پشتیبانی واقعی طی می‌کنیم. هدف ما این است که هر کاربر بعد از دوره، توانایی ساخت بازی مستقل را داشته باشد.' }}

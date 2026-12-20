@@ -16,14 +16,17 @@ class ProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
+        $user = $request->user();
+
         $data = $request->validate([
             'name' => ['nullable', 'string', 'max:100'],
-            'email' => ['nullable', 'email', 'max:191'],
+            'email' => ['nullable', 'email', 'max:191', 'unique:users,email,'.$user->id],
         ], [
             'email.email' => 'ایمیل معتبر نیست.',
+            'email.unique' => 'این ایمیل قبلاً برای حساب دیگری ثبت شده است.',
         ]);
 
-        auth()->user()->update($data);
+        $user->update($data);
 
         return back()->with('status', 'پروفایل با موفقیت به‌روزرسانی شد.');
     }

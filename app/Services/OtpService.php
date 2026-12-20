@@ -5,10 +5,9 @@ namespace App\Services;
 use App\Services\Sms\IppanelService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 /**
- * سرویس کد یکبار مصرف (OTP) با ذخیره‌سازی کش و محدودیت تلاش
+ * سرویس کد یکبار مصرف (OTP) با ذخیره‌سازی هش‌شده در کش و محدودیت تلاش
  */
 class OtpService
 {
@@ -27,6 +26,11 @@ class OtpService
     private function cooldownKey(string $mobile): string
     {
         return "otp:cooldown:{$mobile}";
+    }
+
+    private function hashCode(string $mobile, string $code): string
+    {
+        return hash_hmac('sha256', "{$mobile}:{$code}", (string) config('app.key'));
     }
 
     /** درخواست ارسال کد - برمی‌گرداند [ok, message, dev_code] */
@@ -48,7 +52,7 @@ class OtpService
         $expireMinutes = max(1, (int) config('services.otp.expire_minutes', 5));
         $resendSeconds = max(30, (int) config('services.otp.resend_seconds', 60));
 
-        Cache::put($this->codeKey($mobile), $code, now()->addMinutes($expireMinutes));
+        Cache::put($this->codeKey($mobile), $this->hashCode($mobile, $code), now()->addMinutes($expireMinutes));
         Cache::put($this->attemptsKey($mobile), 0, now()->addMinutes($expireMinutes));
         Cache::put($this->cooldownKey($mobile), microtime(true) + $resendSeconds, now()->addSeconds($resendSeconds));
 
@@ -66,8 +70,10 @@ class OtpService
             ];
         }
 
-        // در درایور دمو، کد برای نمایش در صفحه بازگردانده می‌شود
-        $devCode = config('services.sms.driver') === 'log' ? $code : null;
+        // نمایش کد دمو فقط در محیط توسعه/تست و درایور log مجاز است (هرگز در پروداکشن)
+        $devCode = (config('services.sms.driver') === 'log' && app()->environment(['local', 'testing']))
+            ? $code
+            : null;
 
         return [
             'ok' => true,
@@ -81,7 +87,7 @@ class OtpService
     {
         $stored = Cache::get($this->codeKey($mobile));
 
-        if (! $stored) {
+        if (! is_string($stored) || $stored === '') {
             return false;
         }
 
@@ -94,7 +100,7 @@ class OtpService
             return false;
         }
 
-        if (! hash_equals((string) $stored, $code)) {
+        if (! hash_equals($stored, $this->hashCode($mobile, $code))) {
             Cache::put($this->attemptsKey($mobile), $attempts + 1, now()->addMinutes(10));
 
             return false;
@@ -121,7 +127,11 @@ class OtpService
 
     private function logDriver(string $mobile, string $code): bool
     {
-        Log::info("[OTP DEMO] کد تایید {$mobile}: {$code}");
+        if (app()->environment(['local', 'testing'])) {
+            Log::info("[OTP DEMO] کد تایید {$mobile}: {$code}");
+        } else {
+            Log::warning("[OTP] درایور پیامک روی log تنظیم شده است؛ کد برای {$mobile} ارسال نشد.");
+        }
 
         return true;
     }

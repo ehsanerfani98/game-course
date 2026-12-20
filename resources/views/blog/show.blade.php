@@ -1,6 +1,9 @@
 @extends('layouts.public')
 
 @section('title', $post->title)
+@section('seo')
+    {!! seo()->for($post) !!}
+@endsection
 
 @section('content')
     <section class="relative overflow-hidden border-b border-slate-200/70 dark:border-white/5">
@@ -51,7 +54,7 @@
                 @endif
 
                 @if($post->body && str_contains($post->body, '<'))
-                    <div class="rich-text">{!! $post->body !!}</div>
+                    <div class="rich-text">{!! \App\Support\HtmlSanitizer::clean($post->body) !!}</div>
                 @else
                     <div class="rich-text whitespace-pre-line">{{ $post->body ?: 'متن مقاله به‌زودی تکمیل می‌شود.' }}</div>
                 @endif

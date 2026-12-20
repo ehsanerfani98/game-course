@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl" data-default-theme="{{ $settings->default_theme ?? 'light' }}">
+<html lang="fa-IR" dir="rtl" data-default-theme="{{ $settings->default_theme ?? 'light' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="robots" content="noindex, nofollow">
     <title>@yield('title', 'پنل') | {{ $settings->site_name }}</title>
     <script>
         (function () {
