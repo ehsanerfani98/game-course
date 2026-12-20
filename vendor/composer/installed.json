@@ -970,7 +970,6 @@
                 "psr/log": "Required for using the Log middleware"
             },
             "time": "2026-12-17T00:46:46+00:00",
-            "published-time": "2026-12-17T00:48:01+00:00",
             "type": "library",
             "extra": {
                 "bamarni-bin": {
@@ -1183,7 +1182,6 @@
                 "laminas/laminas-httphandlerrunner": "Emit PSR-7 responses"
             },
             "time": "2026-12-17T02:59:12+00:00",
-            "published-time": "2026-12-17T02:59:37+00:00",
             "type": "library",
             "extra": {
                 "bamarni-bin": {
@@ -4974,7 +4972,6 @@
                 "spatie/laravel-ray": "^1.39"
             },
             "time": "2026-10-07T21:46:40+00:00",
-            "published-time": "2026-10-07T21:47:07+00:00",
             "type": "library",
             "extra": {
                 "laravel": {
@@ -5055,7 +5052,6 @@
                 "spatie/pest-plugin-test-time": "^2.0"
             },
             "time": "2026-10-05T08:09:02+00:00",
-            "published-time": "2026-10-05T08:10:18+00:00",
             "type": "library",
             "extra": {
                 "laravel": {
@@ -6261,7 +6257,6 @@
                 "spatie/test-time": "^1.2"
             },
             "time": "2026-12-17T09:45:23+00:00",
-            "published-time": "2026-12-17T09:45:43+00:00",
             "type": "library",
             "extra": {
                 "laravel": {
@@ -6356,7 +6351,6 @@
                 "spatie/pest-plugin-test-time": "^2.2|^3.0"
             },
             "time": "2026-09-28T07:16:50+00:00",
-            "published-time": "2026-09-28T07:17:01+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -6417,7 +6411,6 @@
                 "phpunit/phpunit": "^9.4|^10.5|^11.5.3|^12.5.12"
             },
             "time": "2026-02-21T21:26:46+00:00",
-            "published-time": "2026-02-21T21:27:11+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -6792,7 +6785,6 @@
                 "symfony/var-dumper": "^7.4|^8.0"
             },
             "time": "2026-12-15T14:03:18+00:00",
-            "published-time": "2026-12-16T08:38:58+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -7026,7 +7018,6 @@
                 "symfony/webpack-encore-bundle": "^1.0|^2.0"
             },
             "time": "2026-12-14T17:05:42+00:00",
-            "published-time": "2026-12-16T08:38:00+00:00",
             "bin": [
                 "Resources/bin/patch-type-declarations"
             ],
@@ -7275,7 +7266,6 @@
                 "symfony/filesystem": "^7.4|^8.0"
             },
             "time": "2026-12-14T11:32:11+00:00",
-            "published-time": "2026-12-16T08:38:22+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -7361,7 +7351,6 @@
                 "symfony/rate-limiter": "^7.4|^8.0"
             },
             "time": "2026-12-16T07:35:04+00:00",
-            "published-time": "2026-12-16T08:39:52+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -7488,7 +7477,6 @@
                 "twig/twig": "^3.21|^4.0"
             },
             "time": "2026-12-16T08:36:26+00:00",
-            "published-time": "2026-12-16T08:39:36+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -7583,7 +7571,6 @@
                 "symfony/webhook": "^8.2"
             },
             "time": "2026-12-15T18:50:07+00:00",
-            "published-time": "2026-12-16T08:38:30+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -7676,7 +7663,6 @@
                 "symfony/process": "For PGP/MIME signing and encryption support"
             },
             "time": "2026-12-16T07:35:04+00:00",
-            "published-time": "2026-12-16T08:39:23+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -8788,7 +8774,6 @@
                 "symfony/dependency-injection": "^8.1"
             },
             "time": "2026-12-15T16:58:10+00:00",
-            "published-time": "2026-12-16T08:39:58+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -8876,7 +8861,6 @@
                 "symfony/yaml": "^7.4|^8.0"
             },
             "time": "2026-12-16T07:35:04+00:00",
-            "published-time": "2026-12-16T08:39:32+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -9055,7 +9039,6 @@
                 "symfony/var-exporter": "^7.4|^8.0"
             },
             "time": "2026-12-15T16:58:10+00:00",
-            "published-time": "2026-12-16T08:39:13+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
@@ -9166,7 +9149,6 @@
                 "symfony/yaml": "^7.4|^8.0"
             },
             "time": "2026-12-15T16:58:10+00:00",
-            "published-time": "2026-12-16T08:38:18+00:00",
             "type": "library",
             "installation-source": "dist",
             "autoload": {
