@@ -32,10 +32,25 @@
                     <tbody>
                         @foreach($courses as $course)
                             <tr class="table-row-hover">
-                                <td class="table-td">
+                                 <td class="table-td">
+                                    <div class="flex items-center gap-3">
+                                        @if($course->cover_path)
+                                            <img src="{{ asset('uploads/'.$course->cover_path) }}" alt="" class="h-10 w-16 shrink-0 rounded-lg border border-slate-200 object-fill dark:border-white/10">
+                                        @else
+                                            <span class="grid-bg flex h-10 w-16 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-300 dark:border-white/10">
+                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.8 2.8 0 0 1 4 4L8 20l-5 1 1-5L17 3Z"/></svg>
+                                            </span>
+                                        @endif
+                                        <div class="min-w-0">
+                                            <div class="truncate font-semibold">{{ $course->title }}</div>
+                                            <div class="mt-0.5 text-xs text-slate-400" dir="ltr">{{ $course->slug }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                {{-- <td class="table-td">
                                     <div class="font-semibold">{{ $course->title }}</div>
                                     <div class="mt-0.5 text-xs text-slate-400" dir="ltr">{{ $course->slug }}</div>
-                                </td>
+                                </td> --}}
                                 <td class="table-td text-xs">{{ $course->level->label() }}</td>
                                 <td class="table-td">
                                     @if($course->status->value === 'published')
